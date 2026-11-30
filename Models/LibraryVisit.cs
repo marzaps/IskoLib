@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using IskoLib.Models;
 
-namespace Iskolib.Models;
+namespace IskoLib.Models;
 
 public class LibraryVisit
 {
