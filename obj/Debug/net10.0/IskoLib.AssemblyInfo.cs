@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("IskoLib")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c9108c6f513edeabffdca325761f85b0dee760fa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8c1424169ebbc8e040a1fcd3adf3675498726c83")]
 [assembly: System.Reflection.AssemblyProductAttribute("IskoLib")]
 [assembly: System.Reflection.AssemblyTitleAttribute("IskoLib")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

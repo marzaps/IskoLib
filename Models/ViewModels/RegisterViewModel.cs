@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
-namespace Iskolib.Models.ViewModels;
+namespace IskoLib.Models.ViewModels;
 
 public class RegisterViewModel
 {

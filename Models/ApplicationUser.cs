@@ -1,3 +1,5 @@
+using AspNetCoreGeneratedDocument;
+using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
@@ -10,16 +12,20 @@ public class ApplicationUser : IdentityUser
     [Display(Name = "Student Number")]
     public string StudentNumber { get; set; } = string.Empty;
 
-    [Required, MaxLength(100)]
+    [Required, MaxLength(20)]
     [Display(Name = "Full Name")]
     public string FullName { get; set; } = string.Empty;
 
-    [Required, MaxLength(100)]
+    [Required, MaxLength(20)]
+    public string YearLevel { get; set; } = string.Empty;
+
     [Display(Name = "College")]
     public string College { get; set; } = string.Empty;
 
-    [Required, MaxLength(100)]
     [Display(Name = "Program")]
     public string Program { get; set; } = string.Empty;
+
+    // public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
+    // public ICollection<LibraryVisit> LibraryVisits { get; set; } = new List<LibraryVisit>();
 
 }
