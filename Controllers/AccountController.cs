@@ -1,66 +1,161 @@
-// using IskoLib.Models.ViewModels; // References RegisterViewModel
-// using Microsoft.AspNetCore.Mvc;
-// using Microsoft.AspNetCore.Mvc.Rendering;
-// using SQLitePCL;
+using IskoLib.Models.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using IskoLib.Models;
+using Microsoft.AspNetCore.Identity;
 
-// namespace IskoLib.Controllers;
+namespace IskoLib.Controllers;
 
-// public class AccountController : Controller
-// {
-//     // Central lookup of PUP Manila Colleges to their respective Programs
-//     private static readonly Dictionary<string, List<string>> PupCollegesAndPrograms = new()
-//     {
-//         ["CCIS"] = new() { "BS Computer Science", "BS Information Technology" },
-//         ["CE"]   = new() { "BS Civil Engineering", "BS Computer Engineering", "BS Electrical Engineering", "BS Electronics Engineering", "BS Industrial Engineering", "BS Mechanical Engineering" },
-//         ["CAF"]  = new() { "BS Accountancy", "BS Management Accounting", "BSBA Financial Management" },
-//         ["CBA"]  = new() { "BSBA Human Resource Management", "BSBA Marketing Management", "BS Entrepreneurship", "BS Office Administration" },
-//         ["CAL"]  = new() { "AB English Language Studies", "AB Filipinology", "AB Literary and Cultural Studies", "Bachelor of Performing Arts" },
-//         ["CSSD"] = new() { "AB History", "AB Political Science", "AB Sociology", "BS Economics", "BS Psychology" },
-//         ["CS"]   = new() { "BS Applied Mathematics", "BS Biology", "BS Chemistry", "BS Food Technology", "BS Mathematics", "BS Physics" },
-//         ["COED"] = new() { "Bachelor of Secondary Education", "Bachelor of Elementary Education", "Bachelor of Library and Information Science" },
-//         ["COC"]  = new() { "BA Broadcasting", "BA Communication Research", "BA Journalism", "AB Advertising and Public Relations" },
-//         ["CTHTM"] = new() { "BS Hospitality Management", "BS Tourism Management" }
-//     };
+public class AccountController : Controller
+{
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
 
-//     // TODO:
-//     // GET: /Account/Register
-//     // Initializes RegisterViewModel
-//     [HttpGet]
-//     public IActionResult Register()
-//     {
-//         var model = new RegisterViewModel();
-//         PopulateDropdowns(model);
-//         return View(model);
-//     }
+    public AccountController(
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
+    {
+        _userManager = userManager;
+        _signInManager = signInManager;
+    }
 
-//     [HttpPost]
-//     [ValidateAntiForgeryToken]
-//     public IActionResult Register(RegisterViewModel model)
-//     {
-//         if (!ModelState.IsValid)
-//         {
-//             PopulateDropdowns(model);
-//             return View(model);
-//         }
 
-//         // TODO: Wire up Identity UserManager registration later
-//         PopulateDropdowns(model);
-//         return View(model);
-//     }
+    // Central lookup of PUP Manila Colleges to their respective Programs
+    private static readonly Dictionary<string, List<string>> PupCollegesAndPrograms = new()
+    {
+        ["CCIS"] = new() { "BS Computer Science", "BS Information Technology" },
+        ["CE"]   = new() { "BS Civil Engineering", "BS Computer Engineering", "BS Electrical Engineering", "BS Electronics Engineering", "BS Industrial Engineering", "BS Mechanical Engineering" },
+        ["CAF"]  = new() { "BS Accountancy", "BS Management Accounting", "BSBA Financial Management" },
+        ["CBA"]  = new() { "BSBA Human Resource Management", "BSBA Marketing Management", "BS Entrepreneurship", "BS Office Administration" },
+        ["CAL"]  = new() { "AB English Language Studies", "AB Filipinology", "AB Literary and Cultural Studies", "Bachelor of Performing Arts" },
+        ["CSSD"] = new() { "AB History", "AB Political Science", "AB Sociology", "BS Economics", "BS Psychology" },
+        ["CS"]   = new() { "BS Applied Mathematics", "BS Biology", "BS Chemistry", "BS Food Technology", "BS Mathematics", "BS Physics" },
+        ["COED"] = new() { "Bachelor of Secondary Education", "Bachelor of Elementary Education", "Bachelor of Library and Information Science" },
+        ["COC"]  = new() { "BA Broadcasting", "BA Communication Research", "BA Journalism", "AB Advertising and Public Relations" },
+        ["CTHTM"] = new() { "BS Hospitality Management", "BS Tourism Management" }
+    };
 
-//     private static void PopulateDropdowns(RegisterViewModel model)
-//     {
-//         model.Colleges = PupCollegesAndPrograms.Keys
-//             .Select(c => new SelectListItem { Value = c, Text = c })
-//             .ToList();
+    // GET: /Account/Register
+    [HttpGet]
+    public IActionResult Register()
+    {
+        var model = new RegisterViewModel();
+        PopulateDropdowns(model);
+        return View(model);
+    }
 
-//         model.Programs = PupCollegesAndPrograms.Keys
-//             .SelectMany(kvp => kvp.Value.Select(p => new SelectListItem
-//             {
-//                 Value = p,
-//                 Text = p,
-//                 Group = new SelectListGroup { Name = kvp.Key }
-//             }))
-//             .ToList();
-//     }
-// }     
+     // POST: /Account/Register
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        // 1. Did the form pass the rules in RegisterViewModel?
+        if (!ModelState.IsValid)
+        {
+            PopulateDropdowns(model);
+            return View(model);
+        }
+
+        // 2. Build the new user from what the form sent
+        var user = new ApplicationUser
+        {
+            UserName = model.Email,
+            Email = model.Email,
+            StudentNumber = model.StudentNumber,
+            FullName = model.FullName,
+            College = model.College,
+            Program = model.Program
+        };
+
+        // 3. Ask Identity to save the user (it hashes the password for us)
+        var result = await _userManager.CreateAsync(user, model.Password);
+
+        // 4. If it worked, log them in and send them to the home page
+        if (result.Succeeded)
+        {
+            await _signInManager.SignInAsync(user, isPersistent: false);
+            return RedirectToAction("Index", "Home");
+        }
+
+        // 5. If it failed (weak password, email already used), show the errors
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
+        }
+
+        PopulateDropdowns(model);
+        return View(model);
+    }
+
+    // GET: /Account/Login
+    [HttpGet]
+    public IActionResult Login()
+    {
+        return View(new LoginViewModel());
+    }
+
+    // POST: /Account/Login
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(LoginViewModel model)
+    {
+        // 1. Did the form pass the rules in LoginViewModel?
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        // 2. Ask Identity to check the email and password
+        var result = await _signInManager.PasswordSignInAsync(
+            model.Email,
+            model.Password,
+            model.RememberMe,
+            lockoutOnFailure: false);
+
+        // 3. If correct, they are logged in
+        if (result.Succeeded)
+        {
+            // Find who just logged in and check their role
+            var user = await _userManager.FindByEmailAsync(model.Email);
+
+            if (user != null && await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                // Admins go to the admin dashboard
+                return RedirectToAction("Index", "Admin");
+            }
+
+            // Everyone else goes to the home page
+            return RedirectToAction("Index", "Home");
+        }
+
+        // 4. If wrong, show one general error (don't say which part was wrong)
+        ModelState.AddModelError(string.Empty, "Invalid email or password.");
+        return View(model);
+    }
+
+    // POST: /Account/Logout
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await _signInManager.SignOutAsync();
+        return RedirectToAction("Index", "Home");
+    }
+
+    private static void PopulateDropdowns(RegisterViewModel model)
+    {
+        model.Colleges = PupCollegesAndPrograms.Keys
+            .Select(c => new SelectListItem { Value = c, Text = c })
+            .ToList();
+
+        // Fixed: loop over the whole dictionary, not just the Keys
+        model.Programs = PupCollegesAndPrograms
+            .SelectMany(kvp => kvp.Value.Select(p => new SelectListItem
+            {
+                Value = p,
+                Text = p,
+                Group = new SelectListGroup { Name = kvp.Key }
+            }))
+            .ToList();
+    }
+}
