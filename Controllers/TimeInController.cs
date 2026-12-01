@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace IskoLib.Controllers;
+namespace Iskolib.Controllers;
 
 [Authorize]
 public class TimeInController : Controller
