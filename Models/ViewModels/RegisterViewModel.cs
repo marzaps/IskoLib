@@ -6,7 +6,7 @@ namespace IskoLib.Models.ViewModels;
 public class RegisterViewModel
 {
     [Required, MaxLength(100)]
-    [Display(Name = "Student Number")]
+    [Display(Name = "Student ID")]
     public string StudentNumber { get; set; } = string.Empty;
 
     [Required, MaxLength(50)]
@@ -20,18 +20,15 @@ public class RegisterViewModel
     [Display(Name = "Email Address")]
     public string Email { get; set; } = string.Empty;
 
-    [Required]
+    // Not on the form: the controller works this out from the Program
     public string College { get; set; } = string.Empty;
 
     [Required]
     public string Program { get; set; } = string.Empty;
 
-    [Required, DataType(DataType.Password)]
-    public string Password { get; set; } = string.Empty;
-
-    [Required, DataType(DataType.Password), Compare("Password")]
-    [Display(Name = "Confirm Password")]
-    public string ConfirmPassword { get; set; } = string.Empty;
+    [Required]
+    [Display(Name = "Year & Section")]
+    public string YearLevel { get; set; } = string.Empty;
 
     // Dropdown for Colleges and Program
     public List<SelectListItem> Colleges { get; set; } = new();
