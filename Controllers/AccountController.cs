@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 
 namespace IskoLib.Controllers;
 
@@ -35,49 +36,118 @@ public class AccountController : Controller
         ["CTHTM"] = new() { "BS Hospitality Management", "BS Tourism Management" }
     };
 
-    // GET: /Account/Register
+     // GET: /Account/SignUp
     [HttpGet]
-    public IActionResult Register()
+    public IActionResult SignUp()
     {
-        var model = new RegisterViewModel();
+        return View(new SignUpViewModel());
+    }
+
+    // POST: /Account/SignUp
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SignUp(SignUpViewModel model)
+    {
+        // 1. Did the form pass the rules in SignUpViewModel?
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        // 2. Build the new account from the three boxes on the Sign up page
+        var user = new ApplicationUser
+        {
+            UserName = model.Email,
+            Email = model.Email,
+            FullName = model.FullName
+        };
+
+        // 3. Ask Identity to save it (it hashes the password for us)
+        var result = await _userManager.CreateAsync(user, model.Password);
+
+        // 4. If it worked, log them in and send them to the Registration form
+        if (result.Succeeded)
+        {
+            await _signInManager.SignInAsync(user, isPersistent: false);
+            return RedirectToAction("Register");
+        }
+
+        // 5. If it failed (weak password, email already used), show the errors
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
+        }
+
+        return View(model);
+    }
+    
+    // GET: /Account/Register
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Register()
+    {
+        // Who is logged in right now?
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login");
+        }
+
+        // Prefill the form with what we already know
+        var model = new RegisterViewModel
+        {
+            FullName = user.FullName,
+            Email = user.Email ?? string.Empty,
+            StudentNumber = user.StudentNumber,
+            YearLevel = user.YearLevel,
+            Program = user.Program
+        };
+
         PopulateDropdowns(model);
         return View(model);
     }
 
-     // POST: /Account/Register
+    // POST: /Account/Register
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
-        // 1. Did the form pass the rules in RegisterViewModel?
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login");
+        }
+
+        // The form only asks for Program, so look up which College it belongs to
+        var college = PupCollegesAndPrograms
+            .FirstOrDefault(c => c.Value.Contains(model.Program)).Key;
+
+        if (college == null)
+        {
+            ModelState.AddModelError(nameof(model.Program), "Please choose a valid program.");
+        }
+
         if (!ModelState.IsValid)
         {
             PopulateDropdowns(model);
             return View(model);
         }
 
-        // 2. Build the new user from what the form sent
-        var user = new ApplicationUser
-        {
-            UserName = model.Email,
-            Email = model.Email,
-            StudentNumber = model.StudentNumber,
-            FullName = model.FullName,
-            College = model.College,
-            Program = model.Program
-        };
+        // Save the student details onto the logged-in account
+        user.FullName = model.FullName;
+        user.StudentNumber = model.StudentNumber;
+        user.YearLevel = model.YearLevel;
+        user.Program = model.Program;
+        user.College = college ?? string.Empty;
 
-        // 3. Ask Identity to save the user (it hashes the password for us)
-        var result = await _userManager.CreateAsync(user, model.Password);
+        var result = await _userManager.UpdateAsync(user);
 
-        // 4. If it worked, log them in and send them to the home page
         if (result.Succeeded)
         {
-            await _signInManager.SignInAsync(user, isPersistent: false);
             return RedirectToAction("Index", "Home");
         }
 
-        // 5. If it failed (weak password, email already used), show the errors
         foreach (var error in result.Errors)
         {
             ModelState.AddModelError(string.Empty, error.Description);
