@@ -8,11 +8,11 @@ namespace IskoLib.Models;
 
 public class ApplicationUser : IdentityUser
 {
-    [Required, MaxLength(20)]
+    [Required, MaxLength(100)]
     [Display(Name = "Student Number")]
     public string StudentNumber { get; set; } = string.Empty;
 
-    [Required, MaxLength(20)]
+    [Required, MaxLength(50)]
     [Display(Name = "Full Name")]
     public string FullName { get; set; } = string.Empty;
 

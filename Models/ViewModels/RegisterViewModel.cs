@@ -13,6 +13,9 @@ public class RegisterViewModel
     [Display(Name = "Full Name")]
     public string FullName { get; set; } = string.Empty;
 
+    [Required, MaxLength(20)]
+    public string YearLevel { get; set; } = string.Empty;
+
     [Required, EmailAddress]
     [Display(Name = "Email Address")]
     public string Email { get; set; } = string.Empty;
