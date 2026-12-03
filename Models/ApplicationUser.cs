@@ -25,6 +25,10 @@ public class ApplicationUser : IdentityUser
     [Display(Name = "Program")]
     public string Program { get; set; } = string.Empty;
 
+
+    [Display(Name = "Library ID")]
+    public string LibraryId { get; set; } = string.Empty;
+
     // public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
     // public ICollection<LibraryVisit> LibraryVisits { get; set; } = new List<LibraryVisit>();
 

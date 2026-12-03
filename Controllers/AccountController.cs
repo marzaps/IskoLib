@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 
 namespace IskoLib.Controllers;
 
@@ -100,6 +101,7 @@ public class AccountController : Controller
             Email = user.Email ?? string.Empty,
             StudentNumber = user.StudentNumber,
             YearLevel = user.YearLevel,
+            College = user.College,
             Program = user.Program
         };
 
@@ -119,13 +121,11 @@ public class AccountController : Controller
             return RedirectToAction("Login");
         }
 
-        // The form only asks for Program, so look up which College it belongs to
-        var college = PupCollegesAndPrograms
-            .FirstOrDefault(c => c.Value.Contains(model.Program)).Key;
-
-        if (college == null)
+        // Check that the chosen Program really belongs to the chosen College
+        if (!PupCollegesAndPrograms.TryGetValue(model.College ?? string.Empty, out var programs)
+            || !programs.Contains(model.Program))
         {
-            ModelState.AddModelError(nameof(model.Program), "Please choose a valid program.");
+            ModelState.AddModelError(nameof(model.Program), "Please choose a program that belongs to your college.");
         }
 
         if (!ModelState.IsValid)
@@ -139,13 +139,20 @@ public class AccountController : Controller
         user.StudentNumber = model.StudentNumber;
         user.YearLevel = model.YearLevel;
         user.Program = model.Program;
-        user.College = college ?? string.Empty;
+        user.College = model.College ?? string.Empty;
+
+        // Create the Library ID once. If they already have one, keep it.
+        if (string.IsNullOrEmpty(user.LibraryId))
+        {
+            user.LibraryId = await GenerateLibraryIdAsync();
+        }
+        
 
         var result = await _userManager.UpdateAsync(user);
 
         if (result.Succeeded)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Profile");
         }
 
         foreach (var error in result.Errors)
@@ -157,6 +164,39 @@ public class AccountController : Controller
         return View(model);
     }
 
+    
+    // GET: /Account/Profile
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login");
+        }
+
+        // No Library ID yet? They still need to finish the Registration form
+        if (string.IsNullOrEmpty(user.LibraryId))
+        {
+            return RedirectToAction("Register");
+        }
+
+        var model = new ProfileViewModel
+        {
+            FullName = user.FullName,
+            LibraryId = user.LibraryId,
+            StudentNumber = user.StudentNumber,
+            YearLevel = user.YearLevel,
+            College = user.College,
+            Program = user.Program,
+            Email = user.Email ?? string.Empty
+        };
+
+        return View(model);
+    }
+
+    
     // GET: /Account/Login
     [HttpGet]
     public IActionResult Login()
@@ -194,8 +234,14 @@ public class AccountController : Controller
                 return RedirectToAction("Index", "Admin");
             }
 
-            // Everyone else goes to the home page
-            return RedirectToAction("Index", "Home");
+            // Students who already have a Library ID go to their Profile
+            if (user != null && !string.IsNullOrEmpty(user.LibraryId))
+            {
+                return RedirectToAction("Profile");
+            }
+
+            // Others still need to finish the Registration form
+            return RedirectToAction("Register");
         }
 
         // 4. If wrong, show one general error (don't say which part was wrong)
@@ -211,6 +257,23 @@ public class AccountController : Controller
         await _signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }
+
+
+    // Makes an ID like LIB-4821-0937 and checks that nobody else has it
+    private async Task<string> GenerateLibraryIdAsync()
+    {
+        string id;
+        do
+        {
+            var part1 = Random.Shared.Next(0, 10000);
+            var part2 = Random.Shared.Next(0, 10000);
+            id = $"LIB-{part1:D4}-{part2:D4}";
+        }
+        while (await _userManager.Users.AnyAsync(u => u.LibraryId == id));
+
+        return id;
+    }
+
 
     private static void PopulateDropdowns(RegisterViewModel model)
     {
