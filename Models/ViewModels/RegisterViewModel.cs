@@ -26,10 +26,6 @@ public class RegisterViewModel
     [Required]
     public string Program { get; set; } = string.Empty;
 
-    [Required]
-    [Display(Name = "Year & Section")]
-    public string YearLevel { get; set; } = string.Empty;
-
     // Dropdown for Colleges and Program
     public List<SelectListItem> Colleges { get; set; } = new();
     public List<SelectListItem> Programs { get; set; } = new();
