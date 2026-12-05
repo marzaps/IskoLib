@@ -1,0 +1,138 @@
+using IskoLib.Data;
+using IskoLib.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace IskoLib.Controllers;
+
+[Authorize(Roles = "Admin")]
+public class BorrowingController : Controller
+{
+    private readonly AppDbContext _db;
+
+    public BorrowingController(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    // GET: /Borrowing
+    public async Task<IActionResult> Index(string? search, string? status, string? sort)
+    {
+        // Load every record together with its student and its book
+        var list = await _db.Borrowings
+            .Include(b => b.User)
+            .Include(b => b.Book)
+            .ToListAsync();
+
+        // Search by student name or Library ID
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            list = list.Where(b =>
+                (b.User?.FullName ?? "").Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                (b.User?.LibraryId ?? "").Contains(search, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        // Filter by status: Borrowed, Overdue or Returned
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            list = list.Where(b => b.Status == status).ToList();
+        }
+
+        // Sort newest first, by Due Date or (by default) by Date Borrowed
+        list = sort == "due"
+            ? list.OrderByDescending(b => b.DueDate).ToList()
+            : list.OrderByDescending(b => b.DateBorrowed).ToList();
+
+        ViewData["Search"] = search;
+        ViewData["Status"] = status;
+        ViewData["Sort"] = sort;
+
+        return View(list);
+    }
+
+    private const int LoanDays = 7;
+
+    // POST: /Borrowing/Create  (admin issues a book to a student)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(string libraryId, string isbn)
+    {
+        if (string.IsNullOrWhiteSpace(libraryId) || string.IsNullOrWhiteSpace(isbn))
+        {
+            TempData["Error"] = "Please enter the student's Library ID and the book's ISBN.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var studentId = libraryId.Trim();
+        var bookIsbn = isbn.Trim();
+
+        var student = await _db.Users.FirstOrDefaultAsync(u => u.LibraryId == studentId);
+        if (student == null)
+        {
+            TempData["Error"] = "No student found with that Library ID.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var book = await _db.Books.FirstOrDefaultAsync(b => b.Isbn == bookIsbn);
+        if (book == null)
+        {
+            TempData["Error"] = "No book found with that ISBN.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Copies still out = records that are not returned yet
+        var copiesOut = await _db.Borrowings.CountAsync(b => b.BookId == book.Id && b.ReturnedDate == null);
+        if (copiesOut >= book.Copies)
+        {
+            TempData["Error"] = "No copies of this book are available.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var alreadyHasIt = await _db.Borrowings.AnyAsync(b =>
+            b.UserId == student.Id && b.BookId == book.Id && b.ReturnedDate == null);
+        if (alreadyHasIt)
+        {
+            TempData["Error"] = "This student already borrowed this book and has not returned it.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        _db.Borrowings.Add(new Borrowing
+        {
+            UserId = student.Id,
+            BookId = book.Id,
+            DateBorrowed = DateTime.UtcNow,
+            DueDate = DateTime.UtcNow.AddDays(LoanDays)
+        });
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = $"Book issued. Due in {LoanDays} days.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // POST: /Borrowing/Return  (admin marks a book as returned)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Return(int id)
+    {
+        var record = await _db.Borrowings.FindAsync(id);
+        if (record == null)
+        {
+            TempData["Error"] = "Record not found.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (record.ReturnedDate != null)
+        {
+            TempData["Error"] = "This book was already returned.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        record.ReturnedDate = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = "Book marked as returned.";
+        return RedirectToAction(nameof(Index));
+    }
+}

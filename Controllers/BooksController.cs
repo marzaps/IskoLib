@@ -16,12 +16,11 @@ public class BooksController : Controller
         _db = db;
     }
 
-    // GET: /Books
-    public async Task<IActionResult> Index(string? search)
+        // GET: /Books
+    public async Task<IActionResult> Index(string? search, string? category, string? titleSort, string? copiesSort)
     {
         var books = _db.Books.AsQueryable();
 
-        // If the admin typed in the search box, keep only matching books
         if (!string.IsNullOrWhiteSpace(search))
         {
             books = books.Where(b => b.Title.Contains(search)
@@ -29,10 +28,25 @@ public class BooksController : Controller
                                   || b.Isbn.Contains(search));
         }
 
-        var list = await books.OrderBy(b => b.Title).ToListAsync();
+        if (!string.IsNullOrWhiteSpace(category))
+        {
+            books = books.Where(b => b.Category == category);
+        }
+
+    // Copies sorting wins if chosen, otherwise sort by title (A-Z by default)
+        books = copiesSort switch
+        {
+            "asc" => books.OrderBy(b => b.Copies),
+            "desc" => books.OrderByDescending(b => b.Copies),
+            _ => titleSort == "desc" ? books.OrderByDescending(b => b.Title) : books.OrderBy(b => b.Title)
+        };
 
         ViewData["Search"] = search;
-        return View(list);
+        ViewData["Category"] = category;
+        ViewData["TitleSort"] = titleSort;
+        ViewData["CopiesSort"] = copiesSort;
+
+        return View(await books.ToListAsync());
     }
 
     // The categories in the Category dropdown
@@ -123,7 +137,14 @@ public class BooksController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        _db.Books.Remove(book);
+        // Do not delete a book that has borrowing history
+        if (await _db.Borrowings.AnyAsync(b => b.BookId == id))
+        {
+            TempData["Error"] = "This book has borrowing records and cannot be deleted.";
+            return RedirectToAction(nameof(Index));
+        }
+       
+       _db.Books.Remove(book);
         await _db.SaveChangesAsync();
 
         TempData["Success"] = "Book deleted.";

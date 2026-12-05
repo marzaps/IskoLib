@@ -10,7 +10,21 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         : base(options)
     {
     }
-    
+
  public DbSet<Book> Books => Set<Book>();
+
+public DbSet<Borrowing> Borrowings => Set<Borrowing>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // A book that has borrowing records cannot be deleted by accident
+        builder.Entity<Borrowing>()
+            .HasOne(b => b.Book)
+            .WithMany()
+            .HasForeignKey(b => b.BookId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
 
 }
