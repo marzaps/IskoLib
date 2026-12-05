@@ -10,4 +10,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         : base(options)
     {
     }
+    
+ public DbSet<Book> Books => Set<Book>();
+
 }
