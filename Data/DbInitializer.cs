@@ -16,13 +16,12 @@ public static class DbInitializer
             await roleManager.CreateAsync(new IdentityRole("Admin"));
         }
 
-        // 2. Create the admin account if it doesn't exist yet
-        var adminEmail = "admin@iskolib.test";
-        var admin = await userManager.FindByEmailAsync(adminEmail);
-
-        if (admin == null)
+        // 2. Create the starter admin only if there is no admin at all
+        var admins = await userManager.GetUsersInRoleAsync("Admin");
+        if (admins.Count == 0)
         {
-            admin = new ApplicationUser
+            var adminEmail = "admin@iskolib.test";
+            var admin = new ApplicationUser
             {
                 UserName = adminEmail,
                 Email = adminEmail,

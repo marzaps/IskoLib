@@ -52,8 +52,6 @@ public class BorrowingController : Controller
         return View(list);
     }
 
-    private const int LoanDays = 7;
-
     // POST: /Borrowing/Create  (admin issues a book to a student)
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -98,16 +96,26 @@ public class BorrowingController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        // Rules from the Settings page (defaults are used if never saved)
+        var settings = await _db.LibrarySettings.FirstOrDefaultAsync() ?? new LibrarySettings();
+
+        var currentlyBorrowed = await _db.Borrowings.CountAsync(b => b.UserId == student.Id && b.ReturnedDate == null);
+        if (currentlyBorrowed >= settings.BorrowLimit)
+        {
+            TempData["Error"] = $"This student reached the borrow limit ({settings.BorrowLimit} books).";
+            return RedirectToAction(nameof(Index));
+        }
+
         _db.Borrowings.Add(new Borrowing
         {
             UserId = student.Id,
             BookId = book.Id,
             DateBorrowed = DateTime.UtcNow,
-            DueDate = DateTime.UtcNow.AddDays(LoanDays)
+            DueDate = DateTime.UtcNow.AddDays(settings.LoanPeriodDays)
         });
         await _db.SaveChangesAsync();
 
-        TempData["Success"] = $"Book issued. Due in {LoanDays} days.";
+        TempData["Success"] = $"Book issued. Due in {settings.LoanPeriodDays} days.";
         return RedirectToAction(nameof(Index));
     }
 

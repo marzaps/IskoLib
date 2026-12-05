@@ -14,6 +14,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
  public DbSet<Book> Books => Set<Book>();
 
 public DbSet<Borrowing> Borrowings => Set<Borrowing>();
+public DbSet<LibrarySettings> LibrarySettings => Set<LibrarySettings>();
+public DbSet<CheckInPurpose> CheckInPurposes => Set<CheckInPurpose>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
