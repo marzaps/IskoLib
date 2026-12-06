@@ -5,6 +5,7 @@ using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace IskoLib.Controllers;
 
@@ -193,9 +194,114 @@ public class AccountController : Controller
             Email = user.Email ?? string.Empty
         };
 
+        model.Programs = PupCollegesAndPrograms
+            .SelectMany(kvp => kvp.Value.Select(p => new SelectListItem
+            {
+                Value = p,
+                Text = p,
+                Group = new SelectListGroup { Name = kvp.Key }
+            }))
+            .ToList();
+
         return View(model);
     }
 
+    // POST: /Account/EditAccount  (Profile page > Edit Account pop-up)
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditAccount(string email, string program, string yearLevel, string? currentPassword, string? newPassword, string? confirmPassword)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login");
+        }
+
+        email = (email ?? string.Empty).Trim();
+        program = (program ?? string.Empty).Trim();
+        yearLevel = (yearLevel ?? string.Empty).Trim();
+
+        if (!new EmailAddressAttribute().IsValid(email))
+        {
+            TempData["Error"] = "Please enter a valid email address.";
+            return RedirectToAction("Profile");
+        }
+
+        // The College comes from the Program, so check that the Program exists
+        var college = PupCollegesAndPrograms
+            .FirstOrDefault(c => c.Value.Contains(program)).Key;
+        if (college == null)
+        {
+            TempData["Error"] = "Please choose a valid program.";
+            return RedirectToAction("Profile");
+        }
+
+        if (yearLevel.Length == 0 || yearLevel.Length > 20)
+        {
+            TempData["Error"] = "Please enter your year and section.";
+            return RedirectToAction("Profile");
+        }
+
+        // Is another account already using this email?
+        var other = await _userManager.FindByEmailAsync(email);
+        if (other != null && other.Id != user.Id)
+        {
+            TempData["Error"] = "That email is already used by another account.";
+            return RedirectToAction("Profile");
+        }
+
+        // Password is optional: blank means keep the current one
+        if (!string.IsNullOrEmpty(newPassword))
+        {
+            if (string.IsNullOrEmpty(currentPassword))
+            {
+                TempData["Error"] = "Please enter your current password to set a new one.";
+                return RedirectToAction("Profile");
+            }
+
+            if (newPassword != confirmPassword)
+            {
+                TempData["Error"] = "The new passwords do not match.";
+                return RedirectToAction("Profile");
+            }
+
+            var pw = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (!pw.Succeeded)
+            {
+                TempData["Error"] = string.Join(" ", pw.Errors.Select(e => e.Description));
+                return RedirectToAction("Profile");
+            }
+        }
+
+        user.Program = program;
+        user.College = college;
+        user.YearLevel = yearLevel;
+        var result = await _userManager.UpdateAsync(user);
+
+        // The email is also the login name, so change both together
+        if (result.Succeeded && !string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+        {
+            result = await _userManager.SetEmailAsync(user, email);
+            if (result.Succeeded)
+            {
+                result = await _userManager.SetUserNameAsync(user, email);
+            }
+        }
+
+        if (result.Succeeded)
+        {
+            await _signInManager.RefreshSignInAsync(user);
+            TempData["Success"] = "Account updated.";
+        }
+        else
+        {
+            TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+        }
+
+        return RedirectToAction("Profile");
+    }
+    
     
     // GET: /Account/Login
     [HttpGet]
