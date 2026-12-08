@@ -13,9 +13,6 @@ public class RegisterViewModel
     [Display(Name = "Full Name")]
     public string FullName { get; set; } = string.Empty;
 
-    [Required, MaxLength(20)]
-    public string YearLevel { get; set; } = string.Empty;
-
     [Required, EmailAddress]
     [Display(Name = "Email Address")]
     public string Email { get; set; } = string.Empty;
@@ -26,6 +23,13 @@ public class RegisterViewModel
     [Required]
     public string Program { get; set; } = string.Empty;
 
+<<<<<<< HEAD
+    [Required]
+    [Display(Name = "Year & Section")]
+    public string YearLevel { get; set; } = string.Empty;
+
+=======
+>>>>>>> ddba472b7f2e367d1ea2159041c1e6d798ce8411
     // Dropdown for Colleges and Program
     public List<SelectListItem> Colleges { get; set; } = new();
     public List<SelectListItem> Programs { get; set; } = new();

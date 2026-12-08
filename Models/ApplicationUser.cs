@@ -1,4 +1,3 @@
-using AspNetCoreGeneratedDocument;
 using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
@@ -17,6 +16,11 @@ public class ApplicationUser : IdentityUser
     public string FullName { get; set; } = string.Empty;
 
     [Required, MaxLength(20)]
+    [Display(Name = "Library ID")]
+    public string LibraryId { get; set; } = 
+        "LIB-" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
+
+    [Required, MaxLength(20)]
     public string YearLevel { get; set; } = string.Empty;
 
     [Display(Name = "College")]
@@ -25,7 +29,7 @@ public class ApplicationUser : IdentityUser
     [Display(Name = "Program")]
     public string Program { get; set; } = string.Empty;
 
-    // public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
+    // public ICollection<Borrowing> Borrowings { get; set; } = new List<Borrowing>();
     // public ICollection<LibraryVisit> LibraryVisits { get; set; } = new List<LibraryVisit>();
 
 }
