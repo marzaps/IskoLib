@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Books</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <link rel="icon" href="images/iskolib-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+                <img src="images/iskolib_logo2.png" alt="IskoLib" class="sidebar-logo">
+                <p class="panel-title">ADMIN PANEL</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a href="admin-dashboard.html">
+                    <i class="ti ti-home" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a href="admin-students.html">
+                    <i class="ti ti-users" aria-hidden="true"></i><span>Students</span>
+                </a>
+                <a href="admin-timein.html">
+                    <i class="ti ti-square-check" aria-hidden="true"></i><span>Time-in Logs</span>
+                </a>
+                <a href="admin-books.html" class="active">
+                    <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+                </a>
+                <a href="admin-borrowing.html">
+                    <i class="ti ti-heart-handshake" aria-hidden="true"></i><span>Borrowing Transactions</span>
+                </a>
+                <a href="admin-contact.html">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i><span>Contact & Suggestions</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav side-bottom" aria-label="Account">
+                <a href="admin-settings.html">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
+                </a>
+                <a href="login.html">
+                    <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+            <i class="ti ti-chevron-left"></i>
+        </button>
+
+        <main class="main">
+
+            <header class="page-head">
+                <h1>BOOKS</h1>
+                <p class="subtitle">Manage the library's book collection.</p>
+            </header>
+
+            <div class="table-wrap">
+
+                <div class="table-tab">
+                    <div class="table-top">
+
+                        <button type="button" class="filter-btn on" id="allBtn">All</button>
+
+                        <div class="filter-wrap">
+                            <button type="button" class="filter-btn" id="filterBtn"
+                                    aria-expanded="false" aria-controls="filterMenu">
+                                <i class="ti ti-filter" aria-hidden="true"></i>
+                                <span id="filterLabel">Filter</span>
+                            </button>
+
+                            <div class="filter-menu" id="filterMenu" hidden>
+                                <p class="menu-label">CATEGORY</p>
+                                <div id="categoryOptions"></div>
+
+                                <p class="menu-label">BOOK TITLE</p>
+                                <label><input type="radio" name="sort" value="title-asc"> A-Z</label>
+                                <label><input type="radio" name="sort" value="title-desc"> Z-A</label>
+
+                                <p class="menu-label">COPIES</p>
+                                <label><input type="radio" name="sort" value="copies-asc"> Lowest to Highest</label>
+                                <label><input type="radio" name="sort" value="copies-desc"> Highest to Lowest</label>
+
+                                <div class="menu-actions">
+                                    <button type="button" id="clearBtn">Clear</button>
+                                    <button type="button" id="applyBtn">Apply</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="search-box">
+                            <i class="ti ti-search" aria-hidden="true"></i>
+                            <input type="text" id="searchInput"
+                                   placeholder="Search by Title, Author or ISBN"
+                                   aria-label="Search books">
+                            <button type="button" class="search-clear" id="searchClear"
+                                    aria-label="Clear search" hidden>
+                                <i class="ti ti-x" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                        <button type="button" class="filter-btn" id="addBookBtn">
+                            <i class="ti ti-plus" aria-hidden="true"></i>
+                            <span>Add Book</span>
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="table-frame">
+                    <div class="table-panel">
+
+                        <div class="t-grid cols-books t-head">
+                            <span class="pill">Title</span>
+                            <span class="pill">Author</span>
+                            <span class="pill">ISBN</span>
+                            <span class="pill">Category</span>
+                            <span class="pill">Copies</span>
+                            <span class="pill">Actions</span>
+                        </div>
+
+                        <div id="bookRows"></div>
+
+                        <p class="empty-row" id="emptyRow" hidden>No books found.</p>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <div class="modal" id="bookModal" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+
+            <h2 id="bookModalTitle">Add Book</h2>
+
+            <form id="bookForm" novalidate>
+                <input type="hidden" id="bookId">
+
+                <label for="bookTitle">Title</label>
+                <input type="text" id="bookTitle" required>
+
+                <label for="bookAuthor">Author</label>
+                <input type="text" id="bookAuthor" required>
+
+                <div class="field-row">
+                    <div>
+                        <label for="bookIsbn">ISBN</label>
+                        <input type="text" id="bookIsbn" required>
+                    </div>
+                    <div>
+                        <label for="bookCopies">Copies</label>
+                        <input type="number" id="bookCopies" min="1" value="1" required>
+                    </div>
+                </div>
+
+                <label for="bookCategory">Category</label>
+                <select id="bookCategory" required>
+                    <option value="">Select category</option>
+                </select>
+
+                <p class="field-error" id="bookError"></p>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelBookBtn">Cancel</button>
+                    <button type="submit" id="saveBookBtn">Save</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <script src="admin-data.js"></script>
+    <script src="admin-sidebar.js"></script>
+
+    <script>
+    (function () {
+        const CATEGORIES = ["Fiction", "Science", "History", "Programming", "Philippines", "Business", "Others"];
+
+        const BOOKS_KEY = "iskolib_books";
+
+        function loadBooks() {
+            if (typeof getBooks === "function") return getBooks();
+            try { return JSON.parse(localStorage.getItem(BOOKS_KEY) || "[]"); }
+            catch (e) { return []; }
+        }
+
+        function storeBooks(list) {
+            if (typeof saveBooks === "function") return saveBooks(list);
+            localStorage.setItem(BOOKS_KEY, JSON.stringify(list));
+        }
+
+        function newId() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        const rowsBox     = document.getElementById("bookRows");
+        const emptyRow    = document.getElementById("emptyRow");
+        const searchInput = document.getElementById("searchInput");
+        const searchClear = document.getElementById("searchClear");
+        const filterBtn   = document.getElementById("filterBtn");
+        const filterMenu  = document.getElementById("filterMenu");
+
+        const modal   = document.getElementById("bookModal");
+        const form    = document.getElementById("bookForm");
+        const errorEl = document.getElementById("bookError");
+
+        const categoryBox    = document.getElementById("categoryOptions");
+        const categorySelect = document.getElementById("bookCategory");
+
+        CATEGORIES.forEach(function (cat) {
+            const label = document.createElement("label");
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "category";
+            radio.value = cat;
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(" " + cat));
+            categoryBox.appendChild(label);
+
+            const opt = document.createElement("option");
+            opt.value = cat;
+            opt.textContent = cat;
+            categorySelect.appendChild(opt);
+        });
+
+        filterBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            filterMenu.hidden = !filterMenu.hidden;
+            filterBtn.setAttribute("aria-expanded", String(!filterMenu.hidden));
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!filterMenu.contains(e.target) && e.target !== filterBtn && !filterBtn.contains(e.target)) {
+                filterMenu.hidden = true;
+                filterBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        function selected(name) {
+            const el = document.querySelector('input[name="' + name + '"]:checked');
+            return el ? el.value : "";
+        }
+
+        function resetMenu() {
+            filterMenu.querySelectorAll("input").forEach(function (i) { i.checked = false; });
+        }
+
+        function getVisibleBooks() {
+            const q = searchInput.value.trim().toLowerCase();
+            const category = selected("category");
+            const sort = selected("sort");
+
+            let list = loadBooks().filter(function (b) {
+                return !q ||
+                    (b.title || "").toLowerCase().includes(q) ||
+                    (b.author || "").toLowerCase().includes(q) ||
+                    String(b.isbn || "").toLowerCase().includes(q);
+            });
+
+            if (category) list = list.filter(function (b) { return b.category === category; });
+
+            if (sort === "title-asc")        list.sort(function (a, b) { return a.title.localeCompare(b.title); });
+            else if (sort === "title-desc")  list.sort(function (a, b) { return b.title.localeCompare(a.title); });
+            else if (sort === "copies-asc")  list.sort(function (a, b) { return Number(a.copies) - Number(b.copies); });
+            else if (sort === "copies-desc") list.sort(function (a, b) { return Number(b.copies) - Number(a.copies); });
+
+            return list;
+        }
+
+        function makeCell(text) {
+            const cell = document.createElement("span");
+            cell.className = "t-cell";
+            cell.textContent = text || "-";
+            return cell;
+        }
+
+        function makeIconBtn(icon, label, onClick) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "icon-btn";
+            btn.setAttribute("aria-label", label);
+            btn.innerHTML = '<i class="ti ' + icon + '" aria-hidden="true"></i>';
+            btn.addEventListener("click", onClick);
+            return btn;
+        }
+
+        function render() {
+            const list = getVisibleBooks();
+            rowsBox.innerHTML = "";
+            emptyRow.hidden = list.length > 0;
+
+            list.forEach(function (b) {
+                const row = document.createElement("div");
+                row.className = "t-grid cols-books t-row";
+
+                row.appendChild(makeCell(b.title));
+                row.appendChild(makeCell(b.author));
+                row.appendChild(makeCell(b.isbn));
+                row.appendChild(makeCell(b.category));
+                row.appendChild(makeCell(String(b.copies)));
+
+                const actionsCell = document.createElement("span");
+                actionsCell.className = "t-cell";
+                const actions = document.createElement("div");
+                actions.className = "actions";
+                actions.appendChild(makeIconBtn("ti-pencil", "Edit book", function () { openModal(b); }));
+                actions.appendChild(makeIconBtn("ti-trash", "Delete book", function () { removeBook(b); }));
+                actionsCell.appendChild(actions);
+                row.appendChild(actionsCell);
+
+                rowsBox.appendChild(row);
+            });
+
+            searchClear.hidden = searchInput.value === "";
+        }
+
+        document.getElementById("applyBtn").addEventListener("click", function () {
+            render();
+            filterMenu.hidden = true;
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", function () {
+            resetMenu();
+            render();
+        });
+
+        document.getElementById("allBtn").addEventListener("click", function () {
+            resetMenu();
+            searchInput.value = "";
+            render();
+        });
+
+        searchInput.addEventListener("input", render);
+
+        searchClear.addEventListener("click", function () {
+            searchInput.value = "";
+            render();
+        });
+
+        function openModal(book) {
+            form.reset();
+            errorEl.textContent = "";
+            document.getElementById("bookId").value = book ? book.id : "";
+            document.getElementById("bookModalTitle").textContent = book ? "Edit Book" : "Add Book";
+
+            if (book) {
+                document.getElementById("bookTitle").value    = book.title;
+                document.getElementById("bookAuthor").value   = book.author;
+                document.getElementById("bookIsbn").value     = book.isbn;
+                document.getElementById("bookCopies").value   = book.copies;
+                document.getElementById("bookCategory").value = book.category;
+            }
+            modal.hidden = false;
+        }
+
+        function closeModal() {
+            modal.hidden = true;
+        }
+
+        document.getElementById("addBookBtn").addEventListener("click", function () { openModal(null); });
+        document.getElementById("cancelBookBtn").addEventListener("click", closeModal);
+        modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const data = {
+                title:    document.getElementById("bookTitle").value.trim(),
+                author:   document.getElementById("bookAuthor").value.trim(),
+                isbn:     document.getElementById("bookIsbn").value.trim(),
+                copies:   Number(document.getElementById("bookCopies").value),
+                category: document.getElementById("bookCategory").value
+            };
+
+            if (!data.title || !data.author || !data.isbn || !data.category || !(data.copies >= 1)) {
+                errorEl.textContent = "Please fill in every field (copies must be at least 1).";
+                return;
+            }
+
+            const id = document.getElementById("bookId").value;
+            const list = loadBooks();
+
+            if (id) {
+                const book = list.find(function (b) { return b.id === id; });
+                if (book) Object.assign(book, data);
+            } else {
+                if (list.some(function (b) { return b.isbn === data.isbn; })) {
+                    errorEl.textContent = "A book with this ISBN already exists.";
+                    return;
+                }
+                data.id = newId();
+                list.push(data);
+            }
+
+            storeBooks(list);
+            closeModal();
+            render();
+        });
+
+        function removeBook(book) {
+            if (!confirm('Delete "' + book.title + '"?')) return;
+            storeBooks(loadBooks().filter(function (b) { return b.id !== book.id; }));
+            render();
+        }
+
+        render();
+    })();
+    </script>
+
+</body>
+</html>

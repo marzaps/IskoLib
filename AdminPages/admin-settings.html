@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Settings</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <link rel="icon" href="images/iskolib-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+                <img src="images/iskolib_logo2.png" alt="IskoLib" class="sidebar-logo">
+                <p class="panel-title">ADMIN PANEL</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a href="admin-dashboard.html">
+                    <i class="ti ti-home" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a href="admin-students.html">
+                    <i class="ti ti-users" aria-hidden="true"></i><span>Students</span>
+                </a>
+                <a href="admin-timein.html">
+                    <i class="ti ti-square-check" aria-hidden="true"></i><span>Time-in Logs</span>
+                </a>
+                <a href="admin-books.html">
+                    <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+                </a>
+                <a href="admin-borrowing.html">
+                    <i class="ti ti-heart-handshake" aria-hidden="true"></i><span>Borrowing Transactions</span>
+                </a>
+                <a href="admin-contact.html">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i><span>Contact & Suggestions</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav side-bottom" aria-label="Account">
+                <a href="admin-settings.html" class="active" aria-current="page">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
+                </a>
+                <a href="login.html">
+                    <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+            <i class="ti ti-chevron-left"></i>
+        </button>
+
+        <main class="main">
+
+            <header class="page-head">
+                <h1>SETTINGS</h1>
+                <p class="subtitle">Manage your admin account and library rules.</p>
+            </header>
+
+            <div class="settings-grid">
+
+                <div class="settings-col">
+
+                    <section class="settings-card">
+                        <h2>ADMIN PROFILE</h2>
+
+                        <form id="profileForm" novalidate>
+                            <div class="field">
+                                <label for="adminName">Administrator Name</label>
+                                <input type="text" id="adminName" autocomplete="name">
+                                <p class="field-error" id="adminNameError" role="alert"></p>
+                            </div>
+
+                            <div class="field">
+                                <label for="adminEmail">Email Address</label>
+                                <input type="email" id="adminEmail" autocomplete="email">
+                                <p class="field-error" id="adminEmailError" role="alert"></p>
+                            </div>
+
+                            <button type="submit" class="save-btn">SAVE CHANGES</button>
+                            <span class="save-status" id="profileStatus" role="status"></span>
+                        </form>
+                    </section>
+
+                    <section class="settings-card">
+                        <h2>CHANGE PASSWORD</h2>
+
+                        <form id="passwordForm" novalidate>
+                            <div class="field">
+                                <label for="currentPassword">Current Password</label>
+                                <input type="password" id="currentPassword" autocomplete="current-password">
+                                <p class="field-error" id="currentPasswordError" role="alert"></p>
+                            </div>
+
+                            <div class="field">
+                                <label for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" autocomplete="new-password">
+                                <p class="field-error" id="newPasswordError" role="alert"></p>
+                            </div>
+
+                            <div class="field">
+                                <label for="confirmPassword">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" autocomplete="new-password">
+                                <p class="field-error" id="confirmPasswordError" role="alert"></p>
+                            </div>
+
+                            <button type="submit" class="save-btn">CHANGE PASSWORD</button>
+                            <span class="save-status" id="passwordStatus" role="status"></span>
+                        </form>
+                    </section>
+
+                </div>
+
+                <div class="settings-col">
+
+                    <section class="settings-card">
+                        <h2>LIBRARY RULES</h2>
+
+                        <form id="rulesForm" novalidate>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="loanDays">Loan Period (days)</label>
+                                    <input type="number" id="loanDays" min="1" max="30">
+                                    <p class="field-error" id="loanDaysError" role="alert"></p>
+                                </div>
+
+                                <div class="field">
+                                    <label for="borrowLimit">Borrow Limit (books)</label>
+                                    <input type="number" id="borrowLimit" min="1" max="10">
+                                    <p class="field-error" id="borrowLimitError" role="alert"></p>
+                                </div>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="openTime">Opening Time</label>
+                                    <input type="time" id="openTime">
+                                </div>
+
+                                <div class="field">
+                                    <label for="closeTime">Closing Time</label>
+                                    <input type="time" id="closeTime">
+                                </div>
+                            </div>
+                            <p class="field-error" id="hoursError" role="alert"></p>
+
+                            <button type="submit" class="save-btn">SAVE RULES</button>
+                            <span class="save-status" id="rulesStatus" role="status"></span>
+                        </form>
+                    </section>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="admin-data.js"></script>
+    <script src="admin-sidebar.js"></script>
+
+    <script>
+    (function () {
+        const PASSWORD_URL = "/api/admin/password";
+        const MIN_PASSWORD = 8;
+        const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        const $ = id => document.getElementById(id);
+
+        /* ---- Small helpers ---- */
+        function setError(inputId, message) {
+            const input = $(inputId);
+            const errorEl = $(inputId + "Error");
+            if (errorEl) errorEl.textContent = message;
+            if (input) input.classList.toggle("invalid", message !== "");
+        }
+
+        function clearErrors(ids) {
+            ids.forEach(id => setError(id, ""));
+        }
+
+        let statusTimers = {};
+        function showStatus(statusId, message, ok) {
+            const el = $(statusId);
+            el.textContent = message;
+            el.className = "save-status " + (ok ? "ok" : "bad");
+            clearTimeout(statusTimers[statusId]);
+            if (ok) {
+                statusTimers[statusId] = setTimeout(() => { el.textContent = ""; }, 3000);
+            }
+        }
+
+        const saved = getSettings();
+        $("adminName").value   = saved.adminName;
+        $("adminEmail").value  = saved.adminEmail;
+        $("loanDays").value    = saved.loanDays;
+        $("borrowLimit").value = saved.borrowLimit;
+        $("openTime").value    = saved.openTime;
+        $("closeTime").value   = saved.closeTime;
+
+        $("profileForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            clearErrors(["adminName", "adminEmail"]);
+            $("profileStatus").textContent = "";
+
+            const name = $("adminName").value.trim();
+            const email = $("adminEmail").value.trim();
+            let ok = true;
+
+            if (!name) {
+                setError("adminName", "Please enter the administrator name.");
+                ok = false;
+            }
+
+            if (!email) {
+                setError("adminEmail", "Please enter an email address.");
+                ok = false;
+            } else if (!EMAIL_PATTERN.test(email)) {
+                setError("adminEmail", "Please enter a valid email address.");
+                ok = false;
+            }
+
+            if (!ok) return;
+
+            saveSettings({ adminName: name, adminEmail: email.toLowerCase() });
+            showStatus("profileStatus", "Saved!", true);
+        });
+
+        $("passwordForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+            clearErrors(["currentPassword", "newPassword", "confirmPassword"]);
+            $("passwordStatus").textContent = "";
+
+            const current = $("currentPassword").value;
+            const next = $("newPassword").value;
+            const confirm = $("confirmPassword").value;
+            let ok = true;
+
+            if (!current) {
+                setError("currentPassword", "Please enter your current password.");
+                ok = false;
+            }
+
+            if (!next) {
+                setError("newPassword", "Please enter a new password.");
+                ok = false;
+            } else if (next.length < MIN_PASSWORD) {
+                setError("newPassword", "Use at least " + MIN_PASSWORD + " characters.");
+                ok = false;
+            } else if (next === current) {
+                setError("newPassword", "The new password must be different.");
+                ok = false;
+            }
+
+            if (!confirm) {
+                setError("confirmPassword", "Please confirm the new password.");
+                ok = false;
+            } else if (next && confirm !== next) {
+                setError("confirmPassword", "Passwords do not match.");
+                ok = false;
+            }
+
+            if (!ok) return;
+
+            showStatus("passwordStatus", "Changing...", true);
+
+            try {
+                const response = await fetch(PASSWORD_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ currentPassword: current, newPassword: next })
+                });
+                const result = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    showStatus("passwordStatus", result.message || "Could not change the password.", false);
+                    return;
+                }
+
+                $("passwordForm").reset();
+                showStatus("passwordStatus", "Password changed!", true);
+
+            } catch (err) {
+                showStatus("passwordStatus", "Cannot reach the server. Please try again.", false);
+            }
+        });
+
+        $("rulesForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            clearErrors(["loanDays", "borrowLimit"]);
+            $("hoursError").textContent = "";
+            $("openTime").classList.remove("invalid");
+            $("closeTime").classList.remove("invalid");
+            $("rulesStatus").textContent = "";
+
+            const loanDays = Number($("loanDays").value);
+            const borrowLimit = Number($("borrowLimit").value);
+            const openTime = $("openTime").value;
+            const closeTime = $("closeTime").value;
+            let ok = true;
+
+            if (!Number.isInteger(loanDays) || loanDays < 1 || loanDays > 30) {
+                setError("loanDays", "Enter a whole number from 1 to 30.");
+                ok = false;
+            }
+
+            if (!Number.isInteger(borrowLimit) || borrowLimit < 1 || borrowLimit > 10) {
+                setError("borrowLimit", "Enter a whole number from 1 to 10.");
+                ok = false;
+            }
+
+            if ((openTime && !closeTime) || (!openTime && closeTime)) {
+                $("hoursError").textContent = "Set both the opening and closing time.";
+                ok = false;
+            } else if (openTime && closeTime && closeTime <= openTime) {
+                $("hoursError").textContent = "Closing time must be later than opening time.";
+                $("closeTime").classList.add("invalid");
+                ok = false;
+            }
+
+            if (!ok) return;
+
+            saveSettings({ loanDays, borrowLimit, openTime, closeTime });
+            showStatus("rulesStatus", "Saved!", true);
+        });
+
+        ["adminName", "adminEmail", "currentPassword", "newPassword",
+         "confirmPassword", "loanDays", "borrowLimit"].forEach(id => {
+            $(id).addEventListener("input", () => setError(id, ""));
+        });
+
+        ["openTime", "closeTime"].forEach(id => {
+            $(id).addEventListener("input", () => {
+                $("hoursError").textContent = "";
+                $("openTime").classList.remove("invalid");
+                $("closeTime").classList.remove("invalid");
+            });
+        });
+    })();
+    </script>
+
+</body>
+</html>

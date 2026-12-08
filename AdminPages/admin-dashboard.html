@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Admin Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <link rel="icon" href="images/iskolib-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+                <img src="images/iskolib_logo2.png" alt="IskoLib" class="sidebar-logo">
+                <p class="panel-title">ADMIN PANEL</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a href="admin-dashboard.html" class="active" aria-current="page">
+                    <i class="ti ti-home" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a href="admin-students.html">
+                    <i class="ti ti-users" aria-hidden="true"></i><span>Students</span>
+                </a>
+                <a href="admin-timein.html">
+                    <i class="ti ti-square-check" aria-hidden="true"></i><span>Time-in Logs</span>
+                </a>
+                <a href="admin-books.html">
+                    <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+                </a>
+                <a href="admin-borrowing.html">
+                    <i class="ti ti-heart-handshake" aria-hidden="true"></i><span>Borrowing Transactions</span>
+                </a>
+                <a href="admin-contact.html">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i><span>Contact & Suggestions</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav side-bottom" aria-label="Account">
+                <a href="admin-settings.html">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
+                </a>
+                <a href="login.html">
+                    <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+            <i class="ti ti-chevron-left"></i>
+        </button>
+        
+        <main class="main">
+
+            <header class="page-head">
+                <h1>ADMIN DASHBOARD</h1>
+                <p class="subtitle">Welcome back! Here's what's happening in IskoLib today.</p>
+            </header>
+
+            <section class="stats" aria-label="Summary">
+
+                <a href="admin-students.html" class="stat-card" aria-label="Total users. Open the Students page">
+                    <div class="stat-head">
+                        <i class="ti ti-users" aria-hidden="true"></i>
+                        <h2>Total Users</h2>
+                    </div>
+                    <div>
+                        <p class="stat-value" id="totalUsers">0</p>
+                        <p class="stat-sub" id="usersSub"></p>
+                    </div>
+                </a>
+
+                <a href="admin-borrowing.html" class="stat-card" aria-label="Books borrowed. Open Borrowing Transactions">
+                    <div class="stat-head">
+                        <i class="ti ti-books" aria-hidden="true"></i>
+                        <h2>Books Borrowed</h2>
+                    </div>
+                    <p class="stat-value" id="booksBorrowed">0</p>
+                </a>
+
+                <a href="admin-timein.html" class="stat-card" aria-label="Time-ins today. Open Time-in Logs">
+                    <div class="stat-head">
+                        <i class="ti ti-square-check" aria-hidden="true"></i>
+                        <h2>Time-ins Today</h2>
+                    </div>
+                    <div>
+                        <p class="stat-value" id="checkIns">0</p>
+                    </div>
+                </a>
+
+                <a href="admin-borrowing.html" class="stat-card" aria-label="Overdue books. Open Borrowing Transactions">
+                    <div class="stat-head">
+                        <i class="ti ti-clock-exclamation" aria-hidden="true"></i>
+                        <h2>Overdue Books</h2>
+                    </div>
+                    <p class="stat-value" id="overdueBooks">0</p>
+                </a>
+
+            </section>
+
+            <section class="lower">
+
+                <article class="card chart-card">
+                    <h2 class="card-title">Weekly<br>Activity Chart</h2>
+
+                    <div class="chart" role="img" aria-label="Bar chart of check-ins for each of the last seven days">
+                        <div class="bar" style="--h: 3%"><span>Mon</span></div>
+                        <div class="bar" style="--h: 3%"><span>Tue</span></div>
+                        <div class="bar" style="--h: 3%"><span>Wed</span></div>
+                        <div class="bar" style="--h: 3%"><span>Thu</span></div>
+                        <div class="bar" style="--h: 3%"><span>Fri</span></div>
+                        <div class="bar" style="--h: 3%"><span>Sat</span></div>
+                        <div class="bar" style="--h: 3%"><span>Sun</span></div>
+                    </div>
+                    <div class="chart-base"></div>
+                </article>
+
+                <article class="card activity-card">
+                    <div class="card-head">
+                        <i class="ti ti-history" aria-hidden="true"></i>
+                        <h2 class="card-title">Recent Activities</h2>
+                    </div>
+
+                    <ul class="activity-list" id="activityList">
+                        <li><span>No activity yet</span><time></time></li>
+                    </ul>
+                </article>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="admin-data.js"></script>
+    <script src="admin-sidebar.js"></script>
+
+    <script>
+            document.addEventListener("DOMContentLoaded", () => {
+        const stats = getDashboardStats();
+        const students = getStudents();
+        const logs = getTimeInLogs();
+        const borrowings = getBorrowings();
+
+        document.getElementById("totalUsers").textContent = stats.totalUsers;
+        document.getElementById("booksBorrowed").textContent = stats.booksBorrowed;
+        document.getElementById("checkIns").textContent = stats.timeInsToday;
+        document.getElementById("overdueBooks").textContent = stats.overdueBooks;
+
+        const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const newThisWeek = students.filter(s => admTime(s.createdAt) >= weekAgo).length;
+        document.getElementById("usersSub").textContent = newThisWeek + " new this week";
+
+        const now = new Date();
+        const monday = new Date(now);
+        monday.setHours(0, 0, 0, 0);
+        monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+
+        const counts = [];
+        for (let i = 0; i < 7; i++) {
+            const day = new Date(monday);
+            day.setDate(monday.getDate() + i);
+            counts.push(logs.filter(l => admSameDay(l.timeIn, day)).length);
+        }
+
+        const max = Math.max(...counts, 1);
+        document.querySelectorAll(".chart .bar").forEach((bar, i) => {
+            const percent = Math.max(3, (counts[i] / max) * 100);
+            bar.style.setProperty("--h", percent + "%");
+            bar.title = counts[i] + " time-in(s)";
+        });
+
+        const events = [
+            ...logs.map(l => ({ text: l.name + " timed in", when: admTime(l.timeIn) })),
+            ...borrowings.map(b => ({ text: b.name + ' borrowed "' + b.book + '"', when: admTime(b.dateBorrowed) })),
+            ...borrowings
+                .filter(b => b.returnedDate)
+                .map(b => ({ text: b.name + ' returned "' + b.book + '"', when: admTime(b.returnedDate) })),
+            ...students.map(s => ({ text: s.name + " registered", when: admTime(s.createdAt) }))
+        ].filter(e => e.when);
+
+        events.sort((a, b) => b.when - a.when);
+
+        const list = document.getElementById("activityList");
+        if (events.length) {
+            list.innerHTML = "";
+            events.slice(0, 5).forEach(e => {
+                const li = document.createElement("li");
+                const span = document.createElement("span");
+                const time = document.createElement("time");
+                span.textContent = e.text;
+                time.textContent = timeAgo(e.when);
+                li.append(span, time);
+                list.appendChild(li);
+            });
+        }
+
+        function timeAgo(ms) {
+            const mins = Math.floor((Date.now() - ms) / 60000);
+            if (mins < 1) return "Just now";
+            if (mins < 60) return mins + " min ago";
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return hrs + " hr ago";
+            return Math.floor(hrs / 24) + " day(s) ago";
+        }
+    });
+    </script>
+
+</body>
+</html>
