@@ -203,6 +203,13 @@ namespace IskoLib.Migrations
                     b.Property<DateTime>("SentAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("New");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(30)

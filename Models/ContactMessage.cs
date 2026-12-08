@@ -18,4 +18,10 @@ public class ContactMessage
     public string Message { get; set; } = string.Empty;
 
     public DateTime SentAt { get; set; } = DateTime.UtcNow;
+
+    // New, In progress or Resolved
+    [Required, MaxLength(20)]
+    public string Status { get; set; } = "New";
+
+
 }

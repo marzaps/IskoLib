@@ -11,6 +11,7 @@ namespace IskoLib.Controllers;
 public class MessagesController : Controller
 {
     private static readonly string[] Types = { "Suggestion", "Question", "Report a problem" };
+    private static readonly string[] Statuses = { "New", "In progress", "Resolved" };
 
     private readonly AppDbContext _db;
     private readonly UserManager<ApplicationUser> _userManager;
@@ -56,8 +57,13 @@ public class MessagesController : Controller
 
     // GET: /Messages  (admin page that lists all messages)
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Index(string? type, string? search)
+    public async Task<IActionResult> Index(string? type, string? status, string? range, string? search)
     {
+        // The three number cards always count every message
+        ViewData["NewCount"] = await _db.ContactMessages.CountAsync(m => m.Status == "New");
+        ViewData["InProgressCount"] = await _db.ContactMessages.CountAsync(m => m.Status == "In progress");
+        ViewData["ResolvedCount"] = await _db.ContactMessages.CountAsync(m => m.Status == "Resolved");
+
         var query = _db.ContactMessages.Include(m => m.User).AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(type))
@@ -65,16 +71,68 @@ public class MessagesController : Controller
             query = query.Where(m => m.Type == type);
         }
 
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            query = query.Where(m => m.Status == status);
+        }
+
+        // Date filter: today, the last 7 days or the last 30 days
+        if (range == "today")
+        {
+            var from = DateTime.Today.ToUniversalTime();
+            query = query.Where(m => m.SentAt >= from);
+        }
+        else if (range == "week")
+        {
+            var from = DateTime.UtcNow.AddDays(-7);
+            query = query.Where(m => m.SentAt >= from);
+        }
+        else if (range == "month")
+        {
+            var from = DateTime.UtcNow.AddDays(-30);
+            query = query.Where(m => m.SentAt >= from);
+        }
+
+        // Search by name, student number or message
         if (!string.IsNullOrWhiteSpace(search))
         {
             query = query.Where(m => m.Message.Contains(search)
-                                  || (m.User != null && m.User.FullName.Contains(search)));
+                || (m.User != null && (m.User.FullName.Contains(search)
+                                    || m.User.StudentNumber.Contains(search))));
         }
 
         var list = await query.OrderByDescending(m => m.SentAt).ToListAsync();
 
         ViewData["Type"] = type;
+        ViewData["Status"] = status;
+        ViewData["Range"] = range;
         ViewData["Search"] = search;
         return View(list);
+    }
+
+    // POST: /Messages/UpdateStatus  (admin changes New / In progress / Resolved)
+    [Authorize(Roles = "Admin")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateStatus(int id, string status)
+    {
+        if (!Statuses.Contains(status))
+        {
+            TempData["Error"] = "Please choose a valid status.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var message = await _db.ContactMessages.FindAsync(id);
+        if (message == null)
+        {
+            TempData["Error"] = "Message not found.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        message.Status = status;
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = "Status updated.";
+        return RedirectToAction(nameof(Index));
     }
 }

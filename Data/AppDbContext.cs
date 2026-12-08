@@ -28,6 +28,12 @@ public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
             .WithMany()
             .HasForeignKey(b => b.BookId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Messages that already exist start as "New"
+        builder.Entity<ContactMessage>()
+            .Property(m => m.Status)
+            .HasDefaultValue("New");
+
     }
 
 }
