@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Registration</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="images/iskolib-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-page="registration">
+
+    <div id="site-navbar"></div>
+
+    <main class="register-page">
+
+        <section class="reg-card" aria-labelledby="regTitle">
+
+            <h1 id="regTitle">REGISTRATION</h1>
+
+            <form id="registerForm" class="reg-grid" novalidate>
+
+                <div class="p-field p-name">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Juan Dela Cruz"
+                           autocomplete="name" required>
+                </div>
+
+                <div class="p-field p-college">
+                    <label for="college">College</label>
+                    <select id="college" name="college" required>
+                        <option value="" disabled selected hidden>Select</option>
+                    </select>
+                </div>
+
+                <div class="p-field p-sid">
+                    <label for="studentNumber">Student Number</label>
+                    <input type="text" id="studentNumber" placeholder="2025-00000-MN-0"
+                           maxlength="15" autocomplete="off" required>
+                </div>
+
+                <div class="p-field p-program">
+                    <label for="program">Program</label>
+                    <select id="program" name="program" required disabled>
+                        <option value="" disabled selected hidden>Select college first</option>
+                    </select>
+                </div>
+
+                <div class="p-field p-year">
+                    <label for="yearSection">Year &amp; Section</label>
+                    <select id="yearSection" name="yearSection" required>
+                        <option value="" disabled selected hidden>Select</option>
+                    </select>
+                </div>
+
+                <div class="p-field p-email">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="juandelacruz@gmail.com"
+                           autocomplete="email" readonly
+                           title="Your email is your login, so it can't be changed here">
+                </div>
+
+                <p class="p-status" id="regStatus" role="status" aria-live="polite"></p>
+
+                <button type="submit" class="generate-btn p-generate" id="generateBtn">
+                    GENERATE DIGITAL<br>LIBRARY ID
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/layout.js"></script>
+    <script src="admin-data.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form              = document.getElementById("registerForm");
+        const fullNameInput     = document.getElementById("fullName");
+        const collegeSelect     = document.getElementById("college");
+        const studentInput      = document.getElementById("studentNumber");
+        const programSelect     = document.getElementById("program");
+        const yearSectionSelect = document.getElementById("yearSection");
+        const emailInput        = document.getElementById("email");
+        const statusEl          = document.getElementById("regStatus");
+
+        const PROFILE_KEY   = "iskolib_profile";
+        const STUDENT_REGEX = /^\d{4}-\d{5}-MN-\d$/;
+
+        const collegePrograms = {
+            "CCIS": [
+                "BS Computer Science",
+                "BS Information Technology"
+            ],
+            "CE": [
+                "BS Civil Engineering",
+                "BS Computer Engineering",
+                "BS Electrical Engineering",
+                "BS Electronics Engineering",
+                "BS Industrial Engineering",
+                "BS Mechanical Engineering"
+            ],
+            "CAF": [
+                "BS Accountancy",
+                "BS Management Accounting",
+                "BSBA Financial Management"
+            ],
+            "CBA": [
+                "BSBA Human Resource Management",
+                "BSBA Marketing Management",
+                "BS Entrepreneurship",
+                "BS Office Administration"
+            ],
+            "CAL": [
+                "AB English Language Studies",
+                "AB Filipinology",
+                "AB Literary and Cultural Studies",
+                "Bachelor of Performing Arts"
+            ],
+            "CSSD": [
+                "AB History",
+                "AB Political Science",
+                "AB Sociology",
+                "BS Economics",
+                "BS Psychology"
+            ],
+            "CS": [
+                "BS Applied Mathematics",
+                "BS Biology",
+                "BS Chemistry",
+                "BS Food Technology",
+                "BS Mathematics",
+                "BS Physics"
+            ],
+            "COED": [
+                "Bachelor of Secondary Education",
+                "Bachelor of Elementary Education",
+                "Bachelor of Library and Information Science"
+            ],
+            "COC": [
+                "BA Broadcasting",
+                "BA Communication Research",
+                "BA Journalism",
+                "AB Advertising and Public Relations"
+            ],
+            "CTHTM": [
+                "BS Hospitality Management",
+                "BS Tourism Management"
+            ]
+        };
+
+        const yearSections = [
+            "1-1", "1-1N", "1-2", "1-3",
+            "2-1", "2-1N", "2-2", "2-3",
+            "3-1", "3-1N", "3-2", "3-3",
+            "4-1", "4-2", "4-3"
+        ];
+
+        function populateDropdown(selectElement, options, placeholder) {
+            selectElement.innerHTML = "";
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = placeholder;
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            defaultOption.hidden = true;
+            selectElement.appendChild(defaultOption);
+
+            options.forEach(function (item) {
+                const option = document.createElement("option");
+                option.value = item;
+                option.textContent = item;
+                selectElement.appendChild(option);
+            });
+        }
+
+        function loadPrograms(collegeCode) {
+            populateDropdown(programSelect, collegePrograms[collegeCode] || [], "Select");
+            programSelect.disabled = false;
+        }
+
+        function showStatus(message) {
+            statusEl.textContent = message;
+        }
+
+        function readSaved() {
+            try {
+                return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+            } catch (e) {
+                return null;
+            }
+        }
+
+        populateDropdown(collegeSelect, Object.keys(collegePrograms), "Select");
+        populateDropdown(yearSectionSelect, yearSections, "Select");
+
+        collegeSelect.addEventListener("change", function () {
+            loadPrograms(this.value);
+            showStatus("");
+        });
+
+        // Prefill from signup (sessionStorage) or an earlier visit (localStorage)
+        let signup = null;
+        try {
+            signup = JSON.parse(sessionStorage.getItem("iskolib_signup") || "null");
+        } catch (e) {}
+
+        const storedFullName = (signup && signup.fullName) || localStorage.getItem("fullName");
+        const storedEmail    = (signup && signup.email)    || localStorage.getItem("email");
+
+        if (storedFullName) fullNameInput.value = storedFullName;
+        if (storedEmail)    emailInput.value = storedEmail;
+
+        const saved = readSaved();
+        if (saved) {
+            if (saved.email)         emailInput.value = saved.email;
+            if (saved.studentNumber) studentInput.value = saved.studentNumber;
+
+            if (saved.college && collegePrograms[saved.college]) {
+                collegeSelect.value = saved.college;
+                loadPrograms(saved.college);
+                programSelect.value = saved.program || "";
+            }
+
+            if (saved.yearSection) yearSectionSelect.value = saved.yearSection;
+        }
+
+        if (!emailInput.value) {
+            emailInput.removeAttribute("readonly");
+        }
+
+        studentInput.addEventListener("input", function () {
+            studentInput.value = studentInput.value.toUpperCase();
+        });
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const fullName = fullNameInput.value.trim();
+
+            const profile = {
+                studentNumber: studentInput.value.trim(),
+                yearSection:   yearSectionSelect.value,
+                college:       collegeSelect.value,
+                program:       programSelect.value,
+                email:         emailInput.value.trim()
+            };
+
+            const missing = !fullName || Object.keys(profile).some(function (key) {
+                return !profile[key];
+            });
+
+            if (missing) {
+                showStatus("Please fill in all fields.");
+                return;
+            }
+
+            if (!STUDENT_REGEX.test(profile.studentNumber)) {
+                showStatus("Student number should look like 2025-00000-MN-0.");
+                studentInput.focus();
+                return;
+            }
+
+            const students = getStudents();
+            const existing = students.find(function (s) {
+                return s.studentNumber === profile.studentNumber;
+            });
+
+            if (existing && existing.email &&
+                existing.email.toLowerCase() !== profile.email.toLowerCase()) {
+                showStatus("This student number is already registered.");
+                studentInput.focus();
+                return;
+            }
+
+            const record = {
+                libraryId:     existing ? existing.libraryId : nextLibraryId(),
+                name:          fullName,
+                studentNumber: profile.studentNumber,
+                college:       profile.college,
+                program:       profile.program,
+                yearSection:   profile.yearSection,
+                email:         profile.email,
+                registeredAt:  existing ? existing.registeredAt : new Date().toISOString()
+            };
+
+            if (existing) {
+                students[students.indexOf(existing)] = record;
+            } else {
+                students.push(record);
+            }
+
+            try {
+                saveStudents(students);
+                localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+                localStorage.setItem("fullName", fullName);
+            } catch (err) {
+                showStatus("Couldn't save your details.");
+                return;
+            }
+
+            window.location.href = "profile.html";
+        });
+
+    });
+    </script>
+
+</body>
+</html>
