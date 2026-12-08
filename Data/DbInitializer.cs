@@ -43,4 +43,23 @@ public static class DbInitializer
             }
         }
     }
+
+    public static async Task SeedBooksAsync(AppDbContext context)
+    {
+        
+        if (!context.Books.Any())
+        {
+            var books = new List<Book>
+            {
+                new Book { Title = "The Great Gatsby", Author = "F. Scott Fitzgerald", Isbn = "9780743273565", AvailableCopies = 5 },
+                new Book { Title = "To Kill a Mockingbird", Author = "Harper Lee", Isbn = "9780060935467", AvailableCopies = 3 },
+                new Book { Title = "1984", Author = "George Orwell", Isbn = "9780451524935", AvailableCopies = 4 },
+                new Book { Title = "Pride and Prejudice", Author = "Jane Austen", Isbn = "9780141439518", AvailableCopies = 2 },
+                new Book { Title = "The Catcher in the Rye", Author = "J.D. Salinger", Isbn = "9780316769488", AvailableCopies = 6 }
+            };
+
+            context.Books.AddRange(books);
+            await context.SaveChangesAsync();
+        }
+    }
 }
