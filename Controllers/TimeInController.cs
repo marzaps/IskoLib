@@ -13,28 +13,98 @@ public class TimeInController : Controller
     private readonly AppDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
 
-    public class TimeInController(AppDbContext context, UserManager<ApplicationUser> userManager)
+    public TimeInController(AppDbContext context, UserManager<ApplicationUser> userManager)
     {
         _context = context;
         _userManager = userManager;
     }
 
-    // GET: TimeIn
-    public IActionResult Index()
+    public static readonly string[] Reasons =
     {
-        // TODO: Filter by current user if Student, or show today's all-student logs if Admin
-        return View();
-    }
+        "Use of Study Area",
+        "Book Borrowing",
+        "Clearance Processing",
+        "Research"
+    };
+    
+    public const string OtherReason = "Other/s";
 
     // POST: /TimeIn/CheckIn
+   
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult CheckIn(string section, string? purpose)
+    public async Task<IActionResult> CheckIn(string? purpose, string? otherReason)
     {
-        // TODO: Optional cooldown check (prevent accidental double-taps, double-clicks)
-        // TODO: Validate no duplicated open visit, insert new LibraryVisti with TimeIn = DateTime.UtcNow
-        // TODO: Set TempData["Success"] and redirect to index
-        return RedirectToAction(nameof(Index));
+        purpose = purpose?.Trim();
+        otherReason = otherReason?.Trim();
+
+        string reason;
+        if (purpose == OtherReason)
+        {
+            // Saved as "Others: <text>"
+            // 112 characters of text + 8 for the prefix fits the 120-character column
+            if (string.IsNullOrWhiteSpace(otherReason) || otherReason.Length > 112)
+                return ToProfile("Error", "Please specify your reason.");
+            reason = $"Others: {otherReason}";  
+            
+        }
+        else if (purpose != null && Reasons.Contains(purpose))
+        {
+            reason = purpose;
+        }
+        else
+        {
+            return ToProfile("Error", "Choose a reason for your visit");
+        }
+
+        var userId = _userManager.GetUserId(User);
+        if (userId == null) return Challenge(); 
+
+        if (await _context.LibraryVisits.AnyAsync(v => v.UserId == userId && v.TimeOut == null))
+        {
+            return ToProfile("Error", "You are already checked in.");
+        }
+        
+        _context.LibraryVisits.Add(new LibraryVisit
+        {
+            UserId = userId,
+            Purpose = reason
+        });
+
+        try 
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return ToProfile("Error", "Failed to time in. Please try again.");
+        }
+
+
+        return ToProfile("Success", "You have successfully timed in.");
+    }
+
+    // POST: /TimeIn/CheckOut
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CheckOut()
+    {
+        var userId = _userManager.GetUserId(User);
+        var now = DateTime.Now;
+
+        var updated  = await _context.LibraryVisits
+            .Where(v => v.UserId == userId && v.TimeOut == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.TimeOut, now));
+
+        return updated > 0
+            ? ToProfile("Success", "You have successfully timed out.")
+            : ToProfile("Error", "You are not currently timed in.");
+
+    }
+    private IActionResult ToProfile(string key, string message)
+    {
+        TempData[key] = message;
+        return RedirectToAction("Index", "Profile");
     }
 
 }
