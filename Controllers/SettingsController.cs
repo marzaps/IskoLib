@@ -160,9 +160,9 @@ public class SettingsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveRules(int loanPeriodDays, int borrowLimit, TimeOnly openingTime, TimeOnly closingTime)
     {
-        if (loanPeriodDays < 1 || loanPeriodDays > 365 || borrowLimit < 1 || borrowLimit > 50)
+        if (loanPeriodDays < 1 || loanPeriodDays > 30 || borrowLimit < 1 || borrowLimit > 10)
         {
-            TempData["Error"] = "Loan period must be 1 to 365 days and borrow limit 1 to 50 books.";
+            TempData["Error"] = "Loan period must be 1 to 30 days and borrow limit 1 to 10 books.";
             return RedirectToAction(nameof(Index));
         }
 
