@@ -61,7 +61,8 @@ public class AccountController : Controller
         {
             UserName = model.Email,
             Email = model.Email,
-            FullName = model.FullName
+            FullName = model.FullName,
+            LibraryId = await GenerateLibraryIdAsync()
         };
 
         // 3. Ask Identity to save it (it hashes the password for us)
@@ -135,19 +136,22 @@ public class AccountController : Controller
             return View(model);
         }
 
+        // Student ID must not be used by another account
+        var studentIdTaken = await _userManager.Users
+            .AnyAsync(u => u.StudentNumber == model.StudentNumber && u.Id != user.Id);
+        if (studentIdTaken)
+        {
+            ModelState.AddModelError(nameof(model.StudentNumber), "That Student ID is already registered.");
+            PopulateDropdowns(model);
+            return View(model);
+        }
+
         // Save the student details onto the logged-in account
         user.FullName = model.FullName;
         user.StudentNumber = model.StudentNumber;
         user.YearLevel = model.YearLevel;
         user.Program = model.Program;
         user.College = model.College ?? string.Empty;
-
-        // Create the Library ID once. If they already have one, keep it.
-        if (string.IsNullOrEmpty(user.LibraryId))
-        {
-            user.LibraryId = await GenerateLibraryIdAsync();
-        }
-        
 
         var result = await _userManager.UpdateAsync(user);
 
@@ -178,7 +182,7 @@ public class AccountController : Controller
         }
 
         // No Library ID yet? They still need to finish the Registration form
-        if (string.IsNullOrEmpty(user.LibraryId))
+        if (string.IsNullOrEmpty(user.StudentNumber))
         {
             return RedirectToAction("Register");
         }
@@ -341,7 +345,7 @@ public class AccountController : Controller
             }
 
             // Students who already have a Library ID go to their Profile
-            if (user != null && !string.IsNullOrEmpty(user.LibraryId))
+            if (user != null && !string.IsNullOrEmpty(user.StudentNumber))
             {
                 return RedirectToAction("Profile");
             }

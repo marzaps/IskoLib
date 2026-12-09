@@ -6,29 +6,35 @@ public class Borrowing
 {
     public int Id { get; set; }
 
-    // Who borrowed it
     [Required]
     public string UserId { get; set; } = string.Empty;
     public ApplicationUser? User { get; set; }
 
-    // Which book
-    public int BookId { get; set; }
+    // null = typed in manually and not in the catalog
+    public int? BookId { get; set; }
     public Book? Book { get; set; }
 
-    public DateTime DateBorrowed { get; set; } = DateTime.UtcNow;
+    // Copied at borrow time so manual entries and later book edits still show correctly
+    [Required, MaxLength(20)]
+    public string Isbn { get; set; } = string.Empty;
 
-    public DateTime DueDate { get; set; }
+    [Required, MaxLength(200)]
+    public string BookTitle { get; set; } = string.Empty;
 
-    // Empty until the student returns the book
-    public DateTime? ReturnedDate { get; set; }
+    // All dates stored in UTC
+    public DateTime BorrowedAt { get; set; } = DateTime.UtcNow;
+    public DateTime DueAt { get; set; }
+
+    // null = not yet returned
+    public DateTime? ReturnedAt { get; set; }
 
     // Worked out from the dates above. It is not saved in the database.
     public string Status
     {
         get
         {
-            if (ReturnedDate != null) return "Returned";
-            if (DueDate.Date < DateTime.UtcNow.Date) return "Overdue";
+            if (ReturnedAt != null) return "Returned";
+            if (DueAt.Date < DateTime.UtcNow.Date) return "Overdue";
             return "Borrowed";
         }
     }

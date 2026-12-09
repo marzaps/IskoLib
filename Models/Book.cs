@@ -9,7 +9,7 @@ public class Book
     [Required, MaxLength(200)]
     public string Title { get; set; } = string.Empty;
 
-    [Required, MaxLength(150)]
+    [Required, MaxLength(120)]
     public string Author { get; set; } = string.Empty;
 
     [Required, MaxLength(20)]
@@ -18,6 +18,9 @@ public class Book
     [Required, MaxLength(50)]
     public string Category { get; set; } = string.Empty;
 
-    [Range(0, 100000)]
-    public int Copies { get; set; }
+    [Range(0, 10000)]
+    public int TotalCopies { get; set; } = 1;
+
+    [Range(0, 10000)]
+    public int AvailableCopies { get; set; } = 1;
 }

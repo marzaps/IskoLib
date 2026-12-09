@@ -19,7 +19,6 @@ public class BorrowingController : Controller
     // GET: /Borrowing
     public async Task<IActionResult> Index(string? search, string? status, string? sort)
     {
-        // Load every record together with its student and its book
         var list = await _db.Borrowings
             .Include(b => b.User)
             .Include(b => b.Book)
@@ -42,8 +41,8 @@ public class BorrowingController : Controller
 
         // Sort newest first, by Due Date or (by default) by Date Borrowed
         list = sort == "due"
-            ? list.OrderByDescending(b => b.DueDate).ToList()
-            : list.OrderByDescending(b => b.DateBorrowed).ToList();
+            ? list.OrderByDescending(b => b.DueAt).ToList()
+            : list.OrderByDescending(b => b.BorrowedAt).ToList();
 
         ViewData["Search"] = search;
         ViewData["Status"] = status;
@@ -80,16 +79,14 @@ public class BorrowingController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        // Copies still out = records that are not returned yet
-        var copiesOut = await _db.Borrowings.CountAsync(b => b.BookId == book.Id && b.ReturnedDate == null);
-        if (copiesOut >= book.Copies)
+        if (book.AvailableCopies <= 0)
         {
             TempData["Error"] = "No copies of this book are available.";
             return RedirectToAction(nameof(Index));
         }
 
         var alreadyHasIt = await _db.Borrowings.AnyAsync(b =>
-            b.UserId == student.Id && b.BookId == book.Id && b.ReturnedDate == null);
+            b.UserId == student.Id && b.Isbn == book.Isbn && b.ReturnedAt == null);
         if (alreadyHasIt)
         {
             TempData["Error"] = "This student already borrowed this book and has not returned it.";
@@ -99,7 +96,7 @@ public class BorrowingController : Controller
         // Rules from the Settings page (defaults are used if never saved)
         var settings = await _db.LibrarySettings.FirstOrDefaultAsync() ?? new LibrarySettings();
 
-        var currentlyBorrowed = await _db.Borrowings.CountAsync(b => b.UserId == student.Id && b.ReturnedDate == null);
+        var currentlyBorrowed = await _db.Borrowings.CountAsync(b => b.UserId == student.Id && b.ReturnedAt == null);
         if (currentlyBorrowed >= settings.BorrowLimit)
         {
             TempData["Error"] = $"This student reached the borrow limit ({settings.BorrowLimit} books).";
@@ -110,9 +107,13 @@ public class BorrowingController : Controller
         {
             UserId = student.Id,
             BookId = book.Id,
-            DateBorrowed = DateTime.UtcNow,
-            DueDate = DateTime.UtcNow.AddDays(settings.LoanPeriodDays)
+            Isbn = book.Isbn,
+            BookTitle = book.Title,
+            BorrowedAt = DateTime.UtcNow,
+            DueAt = DateTime.UtcNow.AddDays(settings.LoanPeriodDays)
         });
+
+        book.AvailableCopies--;
         await _db.SaveChangesAsync();
 
         TempData["Success"] = $"Book issued. Due in {settings.LoanPeriodDays} days.";
@@ -131,13 +132,24 @@ public class BorrowingController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        if (record.ReturnedDate != null)
+        if (record.ReturnedAt != null)
         {
             TempData["Error"] = "This book was already returned.";
             return RedirectToAction(nameof(Index));
         }
 
-        record.ReturnedDate = DateTime.UtcNow;
+        record.ReturnedAt = DateTime.UtcNow;
+
+        // Put the copy back on the shelf
+        if (record.BookId != null)
+        {
+            var book = await _db.Books.FindAsync(record.BookId.Value);
+            if (book != null && book.AvailableCopies < book.TotalCopies)
+            {
+                book.AvailableCopies++;
+            }
+        }
+
         await _db.SaveChangesAsync();
 
         TempData["Success"] = "Book marked as returned.";

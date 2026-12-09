@@ -23,5 +23,4 @@ public class ContactMessage
     [Required, MaxLength(20)]
     public string Status { get; set; } = "New";
 
-
 }
