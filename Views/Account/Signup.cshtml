@@ -1,0 +1,122 @@
+@{
+ViewData["Title"] = "Sign Up";
+Layout = null;
+}
+
+\<!DOCTYPE html>
+
+\<html lang="en"> \<head>     \<meta charset="UTF-8">     \<meta name="viewport" content="width=device-width, initial-scale=1.0">     \<title>IskoLib | Sign Up\</title>
+
+```
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="icon" href="@Url.Content("~/student/images/iskolib-icon.svg")" type="image/svg+xml">
+<link rel="stylesheet" href="@Url.Content("~/student/css/base.css")">
+<link rel="stylesheet" href="@Url.Content("~/student/css/style.css")">
+```
+
+\</head>
+
+\<body data-page="signup">
+
+```
+<div id="site-navbar"></div>
+
+<main class="container">
+
+    <section class="welcome-panel">
+        <p class="panel-label">NEW ACCOUNT PORTAL</p>
+
+        <h1>
+            <span class="join-text">Join</span><br>
+
+            <span class="isko-textsignup">
+                <img src="@Url.Content("~/student/images/iskolib-letters.png")" alt="IskoLib Logo">
+                <span class="now-text">now!</span>
+            </span>
+        </h1>
+
+        <p class="description signup-description">
+            Your digital library companion.
+            New here? Set up your account and discover what IskoLib has for you.
+        </p>
+
+        <div class="offers-card">
+            <h3>Get Started With</h3>
+            <ul>
+                <li>Digital Library ID</li>
+                <li>Quick Time-in</li>
+                <li>Borrow Books</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="form-panel">
+
+        <form id="signupForm"
+              asp-controller="Account"
+              asp-action="SignUp"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <h2>CREATE YOUR ACCOUNT</h2>
+
+            <div asp-validation-summary="All" class="error" role="alert"></div>
+
+            <div class="input-group">
+                <label for="fullName">Full Name</label>
+                <input type="text"
+                       id="fullName"
+                       name="FullName"
+                       placeholder="Juan Dela Cruz"
+                       autocomplete="name"
+                       maxlength="100"
+                       required>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Email Address</label>
+                <input type="email"
+                       id="email"
+                       name="Email"
+                       placeholder="juandelacruz@gmail.com"
+                       autocomplete="email"
+                       required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password"
+                       id="password"
+                       name="Password"
+                       placeholder="•••••••••••••"
+                       autocomplete="new-password"
+                       minlength="8"
+                       required>
+            </div>
+
+            <button type="submit" class="signup-btn">
+                CREATE ACCOUNT
+            </button>
+
+            <p class="login-text">
+                Already have an account?
+                <a href="/Account/Login">Log in</a>
+            </p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="@Url.Content("~/student/js/layout.js")"></script>
+```
+
+\</body> \</html>
+

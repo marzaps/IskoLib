@@ -1,0 +1,148 @@
+
+@{
+    ViewData["Title"] = "Log In";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Log In</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" href="@Url.Content("~/student/images/iskolib-icon.svg")" type="image/svg+xml">
+    <link rel="stylesheet" href="@Url.Content("~/student/css/base.css")">
+    <link rel="stylesheet" href="@Url.Content("~/student/css/style.css")">
+</head>
+
+<body data-page="login">
+
+    <div id="site-navbar"></div>
+
+    <main class="container">
+
+        <section class="welcome-panel">
+            <p class="panel-label">EXISTING ACCOUNT PORTAL</p>
+
+            <h1>
+                Welcome back to<br>
+                <span class="isko-text">
+                    <img src="@Url.Content("~/student/images/iskolib-letters.png")" alt="IskoLib Logo">
+                    <span class="exclaim">!</span>
+                </span>
+            </h1>
+
+            <p class="description login-description">
+                Your digital library companion. Welcome back, Iskolar, and pick up
+                right where you left off. Your books, resources, and progress are
+                all waiting for you.
+            </p>
+
+            <div class="offers-card">
+                <h3>What IskoLib Offers</h3>
+                <ul>
+                    <li>Digital Library ID</li>
+                    <li>Quick Time-in</li>
+                    <li>Borrow Books</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="form-panel">
+
+            <form id="loginForm" novalidate>
+
+                <h2>LOG IN TO YOUR ACCOUNT</h2>
+
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email"
+                           placeholder="juandelacruz@gmail.com"
+                           autocomplete="email" required>
+                    <p class="error" id="emailError" role="alert"></p>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password"
+                           placeholder="•••••••••••••"
+                           autocomplete="current-password" required>
+                    <p class="error" id="passwordError" role="alert"></p>
+                </div>
+
+                <button type="submit" class="login-btn">LOG IN</button>
+                <p class="form-status" id="formStatus" role="status"></p>
+
+                <p class="signup-text">
+                    New to IskoLib?
+                    <a href="/Account/Signup">Create an Account</a>
+                </p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="@Url.Content("~/student/js/layout.js")"></script>
+
+    <script>
+        (function () {
+            const form = document.getElementById("loginForm");
+            const emailInput = document.getElementById("email");
+            const passwordInput = document.getElementById("password");
+            const emailError = document.getElementById("emailError");
+            const passwordError = document.getElementById("passwordError");
+
+            const EMAIL_PATTERN = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+
+            function validate() {
+                let valid = true;
+                const email = emailInput.value.trim();
+
+                emailError.textContent = "";
+                passwordError.textContent = "";
+
+                if (!email) {
+                    emailError.textContent = "Please enter your email address.";
+                    valid = false;
+                } else if (!EMAIL_PATTERN.test(email)) {
+                    emailError.textContent = "Please enter a valid email address.";
+                    valid = false;
+                }
+
+                if (!passwordInput.value) {
+                    passwordError.textContent = "Please enter your password.";
+                    valid = false;
+                }
+
+                return valid;
+            }
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                if (!validate()) return;
+
+                // Backend login integration will be added separately.
+            });
+
+            emailInput.addEventListener("input", function () {
+                emailError.textContent = "";
+            });
+
+            passwordInput.addEventListener("input", function () {
+                passwordError.textContent = "";
+            });
+        })();
+    </script>
+
+</body>
+</html>
