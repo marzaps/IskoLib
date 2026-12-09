@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Sign Up</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="images/iskolib-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-page="signup">
+
+    <div id="site-navbar"></div>
+
+    <main class="container">
+
+        <section class="welcome-panel">
+            <p class="panel-label">NEW ACCOUNT PORTAL</p>
+
+            <h1>
+            <span class="join-text">Join</span><br>
+
+            <span class="isko-textsignup">
+                <img src="images/iskolib-letters.png" alt="IskoLib Logo">
+            <span class="now-text">now!</span>
+            </span>
+            </h1>
+
+            <p class="description signup-description">
+                Your digital library companion. 
+                New here? Set up your account and discover what IskoLib has for you.
+            </p>
+
+            <div class="offers-card">
+                <h3>Get Started With</h3>
+                <ul>
+                    <li>Digital Library ID</li>
+                    <li>Quick Time-in</li>
+                    <li>Borrow Books</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="form-panel">
+
+            <form id="signupForm" novalidate>
+
+                <h2>CREATE YOUR ACCOUNT</h2>
+
+                <div class="input-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Juan Dela Cruz"
+                    autocomplete="name" required>
+                    <p class="error" id="fullNameError" role="alert"></p>
+                </div>
+                
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="juandelacruz@gmail.com"
+                    autocomplete="email" required>
+                    <p class="error" id="emailError" role="alert"></p>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="•••••••••••••"
+                    autocomplete="new-password" required>
+                    <p class="error" id="passwordError" role="alert"></p>
+                </div>
+                
+                <button type="submit" class="signup-btn">CREATE ACCOUNT</button>
+                <p class="form-status" id="formStatus" role="status"></p>
+
+                <p class="login-text">
+                Already have an account? <a href="login.html">Log in</a>
+                </p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script src="js/layout.js"></script>
+
+    <script>
+    (function () {
+        const SIGNUP_URL = "/api/signup";
+        const NEXT_PAGE  = "registration.html";
+
+        const form          = document.getElementById("signupForm");
+        const nameInput     = document.getElementById("fullName");
+        const emailInput    = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const nameError     = document.getElementById("fullNameError");
+        const emailError    = document.getElementById("emailError");
+        const passwordError = document.getElementById("passwordError");
+        const statusEl      = document.getElementById("formStatus");
+
+        const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const MIN_PASSWORD = 8;
+
+        function clearMessages() {
+            nameError.textContent = "";
+            emailError.textContent = "";
+            passwordError.textContent = "";
+            statusEl.textContent = "";
+        }
+
+        function validate() {
+            let ok = true;
+
+            if (!nameInput.value.trim()) {
+                nameError.textContent = "Please enter your full name.";
+                ok = false;
+            }
+
+            const email = emailInput.value.trim();
+            if (!email) {
+                emailError.textContent = "Please enter your email address.";
+                ok = false;
+            } else if (!EMAIL_PATTERN.test(email)) {
+                emailError.textContent = "Please enter a valid email address.";
+                ok = false;
+            }
+
+            if (!passwordInput.value) {
+                passwordError.textContent = "Please create a password.";
+                ok = false;
+            } else if (passwordInput.value.length < MIN_PASSWORD) {
+                passwordError.textContent = "Use at least " + MIN_PASSWORD + " characters.";
+                ok = false;
+            }
+
+            return ok;
+        }
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            clearMessages();
+            if (!validate()) return;
+
+            const data = {
+                fullName: nameInput.value.trim(),
+                email:    emailInput.value.trim().toLowerCase(),
+                password: passwordInput.value
+            };
+
+            statusEl.textContent = "Creating your account...";
+
+            try {
+                const response = await fetch(SIGNUP_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json().catch(function () { return {}; });
+
+                if (!response.ok) {
+                    statusEl.textContent = result.message || "Could not create your account. Please try again.";
+                    return;
+                }
+
+                sessionStorage.setItem("iskolib_signup", JSON.stringify({
+                    fullName: data.fullName,
+                    email: data.email
+                }));
+                window.location.href = NEXT_PAGE;
+
+            } catch (err) {
+                statusEl.textContent = "Cannot reach the server. Please try again.";
+            }
+        });
+
+        nameInput.addEventListener("input", function () { nameError.textContent = ""; });
+        emailInput.addEventListener("input", function () { emailError.textContent = ""; });
+        passwordInput.addEventListener("input", function () { passwordError.textContent = ""; });
+    })();
+    </script>
+
+</body>
+</html>
