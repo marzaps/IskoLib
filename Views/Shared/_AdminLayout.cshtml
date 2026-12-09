@@ -1,0 +1,77 @@
+@{
+    var active = ViewData["Active"] as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | @ViewData["Title"]</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <link rel="icon" href="~/images/iskolib-icon(1).svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/admin/admin.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+                <img src="~/images/iskolib_logo2.png" alt="IskoLib" class="sidebar-logo">
+                <p class="panel-title">ADMIN PANEL</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a asp-controller="Admin" asp-action="Index" class="@(active == "Dashboard" ? "active" : "")">
+                    <i class="ti ti-home" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Student" class="@(active == "Student" ? "active" : "")">
+                    <i class="ti ti-users" aria-hidden="true"></i><span>Students</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Timein" class="@(active == "Timein" ? "active" : "")">
+                    <i class="ti ti-square-check" aria-hidden="true"></i><span>Time-in Logs</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Books" class="@(active == "Books" ? "active" : "")">
+                    <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Borrowing" class="@(active == "Borrowing" ? "active" : "")">
+                    <i class="ti ti-heart-handshake" aria-hidden="true"></i><span>Borrowing Transactions</span>
+                </a>
+                <a asp-controller="Admin" asp-action="Contact" class="@(active == "Contact" ? "active" : "")">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i><span>Contact &amp; Suggestions</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav side-bottom" aria-label="Account">
+                <a asp-controller="Admin" asp-action="Settings" class="@(active == "Settings" ? "active" : "")">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
+                </a>
+                <a asp-controller="Account" asp-action="Login">
+                    <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+            <i class="ti ti-chevron-left"></i>
+        </button>
+
+        <main class="main">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="~/js/admin/admin-data.js" asp-append-version="true"></script>
+    <script src="~/js/admin/admin-sidebar.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
