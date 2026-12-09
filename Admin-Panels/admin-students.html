@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Students</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <link rel="icon" href="images/iskolib-icon(1).svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+                <img src="images/iskolib_logo2.png" alt="IskoLib" class="sidebar-logo">
+                <p class="panel-title">ADMIN PANEL</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a href="admin-dashboard.html">
+                    <i class="ti ti-home" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a href="admin-students.html" class="active">
+                    <i class="ti ti-users" aria-hidden="true"></i><span>Students</span>
+                </a>
+                <a href="admin-timein.html">
+                    <i class="ti ti-square-check" aria-hidden="true"></i><span>Time-in Logs</span>
+                </a>
+                <a href="admin-books.html">
+                    <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+                </a>
+                <a href="admin-borrowing.html">
+                    <i class="ti ti-heart-handshake" aria-hidden="true"></i><span>Borrowing Transactions</span>
+                </a>
+                <a href="admin-contact.html">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i><span>Contact & Suggestions</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav side-bottom" aria-label="Account">
+                <a href="admin-settings.html">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
+                </a>
+                <a href="login.html">
+                    <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+            <i class="ti ti-chevron-left"></i>
+        </button>
+
+        <main class="main">
+
+            <header class="page-head">
+                <h1>STUDENTS</h1>
+                <p class="subtitle">View and manage registered students.</p>
+            </header>
+
+            <div class="table-wrap">
+
+                <div class="table-tab">
+                    <div class="table-top">
+
+                        <button type="button" class="filter-btn on" id="allBtn">All</button>
+
+                        <div class="filter-wrap">
+                            <button type="button" class="filter-btn" id="filterBtn"
+                                    aria-expanded="false" aria-controls="filterMenu">
+                                <i class="ti ti-filter" aria-hidden="true"></i>
+                                <span id="filterLabel">Filter</span>
+                            </button>
+
+                            <div class="filter-menu" id="filterMenu" hidden>
+                                <p class="menu-label">NAME</p>
+                                <label><input type="radio" name="sort" value="name-asc"> A–Z</label>
+                                <label><input type="radio" name="sort" value="name-desc"> Z–A</label>
+
+                                <p class="menu-label">LIBRARY ID</p>
+                                <label><input type="radio" name="sort" value="id-desc"> Highest to Lowest</label>
+
+                                <div class="menu-actions">
+                                    <button type="button" id="clearBtn">Clear</button>
+                                    <button type="button" id="applyBtn">Apply</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="search-box">
+                            <i class="ti ti-search" aria-hidden="true"></i>
+                            <input type="text" id="searchInput"
+                                   placeholder="Search by Name or Library ID"
+                                   aria-label="Search students">
+                            <button type="button" class="search-clear" id="searchClear"
+                                    aria-label="Clear search" hidden>
+                                <i class="ti ti-x" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="table-frame">
+                    <div class="table-panel">
+
+                        <div class="t-grid cols-students-id t-head">
+                            <span class="pill">Name</span>
+                            <span class="pill">Email</span>
+                            <span class="pill">Library ID</span>
+                        </div>
+
+                        <div id="studentRows"></div>
+
+                        <p class="empty-row" id="emptyRow" hidden>No students found.</p>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-sidebar.js"></script>
+    
+    <script>
+    (function () {
+        const rowsBox     = document.getElementById("studentRows");
+        const emptyRow    = document.getElementById("emptyRow");
+        const searchInput = document.getElementById("searchInput");
+        const searchClear = document.getElementById("searchClear");
+        const filterBtn   = document.getElementById("filterBtn");
+        const filterMenu  = document.getElementById("filterMenu");
+
+        function selectedSort() {
+            const el = document.querySelector('input[name="sort"]:checked');
+            return el ? el.value : "";
+        }
+
+        function getVisibleStudents() {
+            const q = searchInput.value.trim().toLowerCase();
+
+            const list = getStudents().filter(s =>
+                !q ||
+                (s.name || "").toLowerCase().includes(q) ||
+                String(s.libraryId || "").toLowerCase().includes(q)
+            );
+
+            const sort = selectedSort();
+            if (sort === "name-asc") {
+                list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+            } else if (sort === "name-desc") {
+                list.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
+            } else if (sort === "id-desc") {
+                list.sort((a, b) =>
+                    String(b.libraryId).localeCompare(String(a.libraryId), undefined, { numeric: true })
+                );
+            }
+            return list;
+        }
+
+        function render() {
+            const list = getVisibleStudents();
+            rowsBox.innerHTML = "";
+            emptyRow.hidden = list.length > 0;
+
+            list.forEach(s => {
+                const row = document.createElement("div");
+                row.className = "t-grid cols-students-id t-row";
+
+                [s.name, s.email, s.libraryId].forEach(text => {
+                    const cell = document.createElement("span");
+                    cell.className = "t-cell";
+                    cell.textContent = text || "-";
+                    row.appendChild(cell);
+                });
+
+                rowsBox.appendChild(row);
+            });
+
+            searchClear.hidden = searchInput.value === "";
+        }
+
+        function resetMenu() {
+            filterMenu.querySelectorAll("input").forEach(i => i.checked = false);
+        }
+
+        filterBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            filterMenu.hidden = !filterMenu.hidden;
+            filterBtn.setAttribute("aria-expanded", String(!filterMenu.hidden));
+        });
+
+        document.addEventListener("click", e => {
+            if (!filterMenu.contains(e.target) && e.target !== filterBtn && !filterBtn.contains(e.target)) {
+                filterMenu.hidden = true;
+                filterBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.getElementById("applyBtn").addEventListener("click", () => {
+            render();
+            filterMenu.hidden = true;
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+            resetMenu();
+            render();
+        });
+
+        document.getElementById("allBtn").addEventListener("click", () => {
+            resetMenu();
+            searchInput.value = "";
+            render();
+        });
+
+        searchInput.addEventListener("input", render);
+
+        searchClear.addEventListener("click", () => {
+            searchInput.value = "";
+            render();
+        });
+
+        render();
+    })();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Admin Contact &amp; Suggestions</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <link rel="icon" href="images/iskolib-icon(1).svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+                <img src="images/iskolib_logo2.png" alt="IskoLib" class="sidebar-logo">
+                <p class="panel-title">ADMIN PANEL</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a href="admin-dashboard.html">
+                    <i class="ti ti-home" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a href="admin-students.html">
+                    <i class="ti ti-users" aria-hidden="true"></i><span>Students</span>
+                </a>
+                <a href="admin-timein.html">
+                    <i class="ti ti-square-check" aria-hidden="true"></i><span>Time-in Logs</span>
+                </a>
+                <a href="admin-books.html">
+                    <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+                </a>
+                <a href="admin-borrowing.html">
+                    <i class="ti ti-heart-handshake" aria-hidden="true"></i><span>Borrowing Transactions</span>
+                </a>
+                <a href="admin-contact.html" class="active" aria-current="page">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i><span>Contact & Suggestions</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav side-bottom" aria-label="Account">
+                <a href="admin-settings.html">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
+                </a>
+                <a href="login.html">
+                    <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+            <i class="ti ti-chevron-left"></i>
+        </button>
+
+        <main class="main">
+
+            <header class="page-head">
+                <h1>CONTACT & SUGGESTIONS</h1>
+                <p class="subtitle">Suggestions, questions, and problem reports from students.</p>
+            </header>
+
+            <section class="msg-summary" aria-label="Message summary">
+                <div class="stat-card">
+                    <div class="stat-head">
+                        <i class="ti ti-mail" aria-hidden="true"></i>
+                        <h2>New</h2>
+                    </div>
+                    <p class="stat-value" id="countNew">0</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-head">
+                        <i class="ti ti-progress" aria-hidden="true"></i>
+                        <h2>In progress</h2>
+                    </div>
+                    <p class="stat-value" id="countProgress">0</p>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-head">
+                        <i class="ti ti-circle-check" aria-hidden="true"></i>
+                        <h2>Resolved</h2>
+                    </div>
+                    <p class="stat-value" id="countResolved">0</p>
+                </div>
+            </section>
+
+            <section class="msg-filters" aria-label="Filter messages">
+
+                <div class="filter-wrap" data-filter="type" data-label="Type">
+                    <button type="button" class="filter-btn" aria-expanded="false">
+                        <i class="ti ti-tag" aria-hidden="true"></i> <span class="filter-label">Type</span>
+                    </button>
+                    <div class="filter-menu" hidden>
+                        <p class="menu-label">TYPE</p>
+                        <label><input type="radio" name="fType" value="" checked> All types</label>
+                        <label><input type="radio" name="fType" value="Suggestion"> Suggestion</label>
+                        <label><input type="radio" name="fType" value="Question"> Question</label>
+                        <label><input type="radio" name="fType" value="Report a problem"> Report a problem</label>
+                        <div class="menu-actions">
+                            <button type="button" data-action="clear">Clear</button>
+                            <button type="button" data-action="apply">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-wrap" data-filter="status" data-label="Status">
+                    <button type="button" class="filter-btn" aria-expanded="false">
+                        <i class="ti ti-progress" aria-hidden="true"></i> <span class="filter-label">Status</span>
+                    </button>
+                    <div class="filter-menu" hidden>
+                        <p class="menu-label">STATUS</p>
+                        <label><input type="radio" name="fStatus" value="" checked> All statuses</label>
+                        <label><input type="radio" name="fStatus" value="New"> New</label>
+                        <label><input type="radio" name="fStatus" value="In progress"> In progress</label>
+                        <label><input type="radio" name="fStatus" value="Resolved"> Resolved</label>
+                        <div class="menu-actions">
+                            <button type="button" data-action="clear">Clear</button>
+                            <button type="button" data-action="apply">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-wrap" data-filter="sort" data-label="Date">
+                    <button type="button" class="filter-btn" aria-expanded="false">
+                        <i class="ti ti-calendar" aria-hidden="true"></i> <span class="filter-label">Date</span>
+                    </button>
+                    <div class="filter-menu" hidden>
+                        <p class="menu-label">DATE</p>
+                        <label><input type="radio" name="fSort" value="newest" checked> Newest - Oldest</label>
+                        <label><input type="radio" name="fSort" value="oldest"> Oldest - Newest</label>
+                        <div class="menu-actions">
+                            <button type="button" data-action="clear">Clear</button>
+                            <button type="button" data-action="apply">Apply</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <i class="ti ti-search" aria-hidden="true"></i>
+                    <input type="text" id="searchBox" placeholder="Search by Name, Student Number, or Message" aria-label="Search messages">
+                </div>
+
+            </section>
+
+            <section id="messageList" class="msg-list" aria-live="polite"></section>
+            <p id="emptyState" class="msg-empty" hidden>No messages match your filters.</p>
+
+        </main>
+
+    </div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-sidebar.js"></script>
+
+    <script>
+    (function () {
+        const STATUSES = ["New", "In progress", "Resolved"];
+
+        const listEl      = document.getElementById("messageList");
+        const emptyEl     = document.getElementById("emptyState");
+        const searchEl    = document.getElementById("searchBox");
+        const countNew    = document.getElementById("countNew");
+        const countProg   = document.getElementById("countProgress");
+        const countDone   = document.getElementById("countResolved");
+
+        let messages = [];
+        const DEFAULT_FILTERS = { type: "", status: "", sort: "newest" };
+        let filters = Object.assign({}, DEFAULT_FILTERS);
+
+        function formatDate(iso) {
+            const d = new Date(iso);
+            if (isNaN(d)) return "";
+            return d.toLocaleString("en-PH", {
+                month: "short", day: "numeric", year: "numeric",
+                hour: "numeric", minute: "2-digit"
+            });
+        }
+
+        function statusClass(status) {
+            if (status === "New") return "is-new";
+            if (status === "Resolved") return "is-resolved";
+            return "";
+        }
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function updateCounts() {
+            countNew.textContent  = messages.filter(function (m) { return m.status === "New"; }).length;
+            countProg.textContent = messages.filter(function (m) { return m.status === "In progress"; }).length;
+            countDone.textContent = messages.filter(function (m) { return m.status === "Resolved"; }).length;
+        }
+
+        function matchesFilters(m) {
+            if (filters.type && m.type !== filters.type) return false;
+            if (filters.status && m.status !== filters.status) return false;
+
+            const q = searchEl.value.trim().toLowerCase();
+            if (q) {
+                const haystack = (m.studentName + " " + m.studentNumber + " " + m.message).toLowerCase();
+                if (haystack.indexOf(q) === -1) return false;
+            }
+            return true;
+        }
+
+        function buildCard(m) {
+            const card = el("article", "msg-card");
+
+            const head = el("div", "msg-card-head");
+            head.appendChild(el("span", "msg-type", m.type));
+            const statusBadge = el("span", "msg-status " + statusClass(m.status), m.status);
+            head.appendChild(statusBadge);
+            head.appendChild(el("time", "msg-date", formatDate(m.createdAt)));
+            card.appendChild(head);
+
+            const from = el("p", "msg-from", m.studentName + " ");
+            from.appendChild(el("small", "", "(" + m.studentNumber + ")"));
+            card.appendChild(from);
+
+            card.appendChild(el("p", "msg-body", m.message));
+
+            const replyBox = el("textarea", "msg-reply");
+            replyBox.placeholder = "Write a reply...";
+            replyBox.value = m.reply || "";
+            replyBox.setAttribute("aria-label", "Reply to " + m.studentName);
+            card.appendChild(replyBox);
+
+            const actions = el("div", "msg-actions");
+
+            const statusSelect = el("select");
+            statusSelect.setAttribute("aria-label", "Status");
+            STATUSES.forEach(function (s) {
+                const opt = el("option", "", s);
+                opt.value = s;
+                opt.selected = (s === m.status);
+                statusSelect.appendChild(opt);
+            });
+            actions.appendChild(statusSelect);
+
+            const feedback = el("span", "msg-feedback");
+            feedback.setAttribute("role", "status");
+            actions.appendChild(feedback);
+
+            const saveBtn = el("button", "msg-save", "SAVE");
+            saveBtn.type = "button";
+            saveBtn.addEventListener("click", function () {
+                m.status = statusSelect.value;
+                m.reply = replyBox.value.trim();
+                updateCounts();
+                statusBadge.textContent = m.status;
+                statusBadge.className = "msg-status " + statusClass(m.status);
+                feedback.textContent = "Saved";
+            });
+            actions.appendChild(saveBtn);
+
+            card.appendChild(actions);
+            return card;
+        }
+
+        function render() {
+            listEl.innerHTML = "";
+            const visible = messages.filter(matchesFilters).sort(function (a, b) {
+                const diff = new Date(b.createdAt) - new Date(a.createdAt);
+                return filters.sort === "oldest" ? -diff : diff;
+            });
+            emptyEl.textContent = messages.length === 0
+                ? "No messages yet."
+                : "No messages match your filters.";
+            emptyEl.hidden = visible.length > 0;
+            visible.forEach(function (m) { listEl.appendChild(buildCard(m)); });
+        }
+
+        const filterWraps = Array.prototype.slice.call(document.querySelectorAll(".filter-wrap"));
+
+        function setOpen(wrap, open) {
+            wrap.querySelector(".filter-menu").hidden = !open;
+            wrap.querySelector(".filter-btn").setAttribute("aria-expanded", String(open));
+        }
+
+        function closeAll(except) {
+            filterWraps.forEach(function (w) { if (w !== except) setOpen(w, false); });
+        }
+
+        filterWraps.forEach(function (wrap) {
+            const key    = wrap.dataset.filter;
+            const btn    = wrap.querySelector(".filter-btn");
+            const menu   = wrap.querySelector(".filter-menu");
+            const label  = wrap.querySelector(".filter-label");
+            const radios = menu.querySelectorAll('input[type="radio"]');
+
+            function apply() {
+                const chosen = menu.querySelector('input[type="radio"]:checked');
+                filters[key] = chosen.value;
+                label.textContent = (chosen.value !== DEFAULT_FILTERS[key])
+                    ? wrap.dataset.label + ": " + chosen.parentElement.textContent.trim()
+                    : wrap.dataset.label;
+                setOpen(wrap, false);
+                render();
+            }
+
+            btn.addEventListener("click", function () {
+                const willOpen = menu.hidden;
+                closeAll(wrap);
+                setOpen(wrap, willOpen);
+            });
+
+            menu.querySelector('[data-action="apply"]').addEventListener("click", apply);
+            menu.querySelector('[data-action="clear"]').addEventListener("click", function () {
+                radios.forEach(function (r) { r.checked = (r.value === DEFAULT_FILTERS[key]); });
+                apply();
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            filterWraps.forEach(function (w) {
+                if (!w.contains(e.target)) setOpen(w, false);
+            });
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") closeAll(null);
+        });
+
+        searchEl.addEventListener("input", render);
+
+        /* ---------- Start ---------- */
+
+        updateCounts();
+        render();
+    })();
+
+    </script>
+
+</body>
+</html>
