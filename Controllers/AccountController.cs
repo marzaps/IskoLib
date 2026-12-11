@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace IskoLib.Controllers;
 
@@ -59,7 +61,8 @@ public class AccountController : Controller
         {
             UserName = model.Email,
             Email = model.Email,
-            FullName = model.FullName
+            FullName = model.FullName,
+            LibraryId = await GenerateLibraryIdAsync()
         };
 
         // 3. Ask Identity to save it (it hashes the password for us)
@@ -100,6 +103,7 @@ public class AccountController : Controller
             Email = user.Email ?? string.Empty,
             StudentNumber = user.StudentNumber,
             YearLevel = user.YearLevel,
+            College = user.College,
             Program = user.Program
         };
 
@@ -119,17 +123,25 @@ public class AccountController : Controller
             return RedirectToAction("Login");
         }
 
-        // The form only asks for Program, so look up which College it belongs to
-        var college = PupCollegesAndPrograms
-            .FirstOrDefault(c => c.Value.Contains(model.Program)).Key;
-
-        if (college == null)
+        // Check that the chosen Program really belongs to the chosen College
+        if (!PupCollegesAndPrograms.TryGetValue(model.College ?? string.Empty, out var programs)
+            || !programs.Contains(model.Program))
         {
-            ModelState.AddModelError(nameof(model.Program), "Please choose a valid program.");
+            ModelState.AddModelError(nameof(model.Program), "Please choose a program that belongs to your college.");
         }
 
         if (!ModelState.IsValid)
         {
+            PopulateDropdowns(model);
+            return View(model);
+        }
+
+        // Student ID must not be used by another account
+        var studentIdTaken = await _userManager.Users
+            .AnyAsync(u => u.StudentNumber == model.StudentNumber && u.Id != user.Id);
+        if (studentIdTaken)
+        {
+            ModelState.AddModelError(nameof(model.StudentNumber), "That Student ID is already registered.");
             PopulateDropdowns(model);
             return View(model);
         }
@@ -139,13 +151,13 @@ public class AccountController : Controller
         user.StudentNumber = model.StudentNumber;
         user.YearLevel = model.YearLevel;
         user.Program = model.Program;
-        user.College = college ?? string.Empty;
+        user.College = model.College ?? string.Empty;
 
         var result = await _userManager.UpdateAsync(user);
 
         if (result.Succeeded)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Profile");
         }
 
         foreach (var error in result.Errors)
@@ -157,6 +169,144 @@ public class AccountController : Controller
         return View(model);
     }
 
+    
+    // GET: /Account/Profile
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login");
+        }
+
+        // No Library ID yet? They still need to finish the Registration form
+        if (string.IsNullOrEmpty(user.StudentNumber))
+        {
+            return RedirectToAction("Register");
+        }
+
+        var model = new ProfileViewModel
+        {
+            FullName = user.FullName,
+            LibraryId = user.LibraryId,
+            StudentNumber = user.StudentNumber,
+            YearLevel = user.YearLevel,
+            College = user.College,
+            Program = user.Program,
+            Email = user.Email ?? string.Empty
+        };
+
+        model.Programs = PupCollegesAndPrograms
+            .SelectMany(kvp => kvp.Value.Select(p => new SelectListItem
+            {
+                Value = p,
+                Text = p,
+                Group = new SelectListGroup { Name = kvp.Key }
+            }))
+            .ToList();
+
+        return View(model);
+    }
+
+    // POST: /Account/EditAccount  (Profile page > Edit Account pop-up)
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditAccount(string email, string program, string yearLevel, string? currentPassword, string? newPassword, string? confirmPassword)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Login");
+        }
+
+        email = (email ?? string.Empty).Trim();
+        program = (program ?? string.Empty).Trim();
+        yearLevel = (yearLevel ?? string.Empty).Trim();
+
+        if (!new EmailAddressAttribute().IsValid(email))
+        {
+            TempData["Error"] = "Please enter a valid email address.";
+            return RedirectToAction("Profile");
+        }
+
+        // The College comes from the Program, so check that the Program exists
+        var college = PupCollegesAndPrograms
+            .FirstOrDefault(c => c.Value.Contains(program)).Key;
+        if (college == null)
+        {
+            TempData["Error"] = "Please choose a valid program.";
+            return RedirectToAction("Profile");
+        }
+
+        if (yearLevel.Length == 0 || yearLevel.Length > 20)
+        {
+            TempData["Error"] = "Please enter your year and section.";
+            return RedirectToAction("Profile");
+        }
+
+        // Is another account already using this email?
+        var other = await _userManager.FindByEmailAsync(email);
+        if (other != null && other.Id != user.Id)
+        {
+            TempData["Error"] = "That email is already used by another account.";
+            return RedirectToAction("Profile");
+        }
+
+        // Password is optional: blank means keep the current one
+        if (!string.IsNullOrEmpty(newPassword))
+        {
+            if (string.IsNullOrEmpty(currentPassword))
+            {
+                TempData["Error"] = "Please enter your current password to set a new one.";
+                return RedirectToAction("Profile");
+            }
+
+            if (newPassword != confirmPassword)
+            {
+                TempData["Error"] = "The new passwords do not match.";
+                return RedirectToAction("Profile");
+            }
+
+            var pw = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+            if (!pw.Succeeded)
+            {
+                TempData["Error"] = string.Join(" ", pw.Errors.Select(e => e.Description));
+                return RedirectToAction("Profile");
+            }
+        }
+
+        user.Program = program;
+        user.College = college;
+        user.YearLevel = yearLevel;
+        var result = await _userManager.UpdateAsync(user);
+
+        // The email is also the login name, so change both together
+        if (result.Succeeded && !string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+        {
+            result = await _userManager.SetEmailAsync(user, email);
+            if (result.Succeeded)
+            {
+                result = await _userManager.SetUserNameAsync(user, email);
+            }
+        }
+
+        if (result.Succeeded)
+        {
+            await _signInManager.RefreshSignInAsync(user);
+            TempData["Success"] = "Account updated.";
+        }
+        else
+        {
+            TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
+        }
+
+        return RedirectToAction("Profile");
+    }
+    
+    
     // GET: /Account/Login
     [HttpGet]
     public IActionResult Login()
@@ -194,8 +344,14 @@ public class AccountController : Controller
                 return RedirectToAction("Index", "Admin");
             }
 
-            // Everyone else goes to the home page
-            return RedirectToAction("Index", "Home");
+            // Students who already have a Library ID go to their Profile
+            if (user != null && !string.IsNullOrEmpty(user.StudentNumber))
+            {
+                return RedirectToAction("Profile");
+            }
+
+            // Others still need to finish the Registration form
+            return RedirectToAction("Register");
         }
 
         // 4. If wrong, show one general error (don't say which part was wrong)
@@ -211,6 +367,23 @@ public class AccountController : Controller
         await _signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }
+
+
+    // Makes an ID like LIB-4821-0937 and checks that nobody else has it
+    private async Task<string> GenerateLibraryIdAsync()
+    {
+        string id;
+        do
+        {
+            var part1 = Random.Shared.Next(0, 10000);
+            var part2 = Random.Shared.Next(0, 10000);
+            id = $"LIB-{part1:D4}-{part2:D4}";
+        }
+        while (await _userManager.Users.AnyAsync(u => u.LibraryId == id));
+
+        return id;
+    }
+
 
     private static void PopulateDropdowns(RegisterViewModel model)
     {

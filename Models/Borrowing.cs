@@ -27,4 +27,15 @@ public class Borrowing
 
     // null = not yet returned
     public DateTime? ReturnedAt { get; set; }
+
+    // Worked out from the dates above. It is not saved in the database.
+    public string Status
+    {
+        get
+        {
+            if (ReturnedAt != null) return "Returned";
+            if (DueAt.Date < DateTime.UtcNow.Date) return "Overdue";
+            return "Borrowed";
+        }
+    }
 }

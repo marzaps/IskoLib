@@ -17,7 +17,7 @@ public class RegisterViewModel
     [Display(Name = "Email Address")]
     public string Email { get; set; } = string.Empty;
 
-    // Not on the form: the controller works this out from the Program
+    [Required]
     public string College { get; set; } = string.Empty;
 
     [Required]

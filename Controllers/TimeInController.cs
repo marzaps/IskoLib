@@ -26,11 +26,11 @@ public class TimeInController : Controller
         "Clearance Processing",
         "Research"
     };
-    
+
     public const string OtherReason = "Other/s";
 
     // POST: /TimeIn/CheckIn
-   
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CheckIn(string? purpose, string? otherReason)
@@ -45,8 +45,8 @@ public class TimeInController : Controller
             // 112 characters of text + 8 for the prefix fits the 120-character column
             if (string.IsNullOrWhiteSpace(otherReason) || otherReason.Length > 112)
                 return ToProfile("Error", "Please specify your reason.");
-            reason = $"Others: {otherReason}";  
-            
+            reason = $"Others: {otherReason}";
+
         }
         else if (purpose != null && Reasons.Contains(purpose))
         {
@@ -58,20 +58,20 @@ public class TimeInController : Controller
         }
 
         var userId = _userManager.GetUserId(User);
-        if (userId == null) return Challenge(); 
+        if (userId == null) return Challenge();
 
         if (await _context.LibraryVisits.AnyAsync(v => v.UserId == userId && v.TimeOut == null))
         {
             return ToProfile("Error", "You are already checked in.");
         }
-        
+
         _context.LibraryVisits.Add(new LibraryVisit
         {
             UserId = userId,
             Purpose = reason
         });
 
-        try 
+        try
         {
             await _context.SaveChangesAsync();
         }
