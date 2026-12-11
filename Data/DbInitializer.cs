@@ -1,5 +1,6 @@
 using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace IskoLib.Data;
 
@@ -16,12 +17,13 @@ public static class DbInitializer
             await roleManager.CreateAsync(new IdentityRole("Admin"));
         }
 
-        // 2. Create the starter admin only if there is no admin at all
-        var admins = await userManager.GetUsersInRoleAsync("Admin");
-        if (admins.Count == 0)
+        // 2. Create the admin account if it doesn't exist yet
+        var adminEmail = "admin@iskolib.test";
+        var admin = await userManager.FindByEmailAsync(adminEmail);
+
+        if (admin == null)
         {
-            var adminEmail = "admin@iskolib.test";
-            var admin = new ApplicationUser
+            admin = new ApplicationUser
             {
                 UserName = adminEmail,
                 Email = adminEmail,
@@ -43,22 +45,31 @@ public static class DbInitializer
         }
     }
 
+    // Sample books for testing. The ISBNs are made-up placeholders, not real ones.
+    // Runs only when the Books table is empty, so it never duplicates or overwrites real data.
     public static async Task SeedBooksAsync(AppDbContext context)
     {
-        
-        if (!context.Books.Any())
-        {
-            var books = new List<Book>
-            {
-                new Book { Title = "The Great Gatsby", Author = "F. Scott Fitzgerald", Isbn = "9780743273565", AvailableCopies = 5 },
-                new Book { Title = "To Kill a Mockingbird", Author = "Harper Lee", Isbn = "9780060935467", AvailableCopies = 3 },
-                new Book { Title = "1984", Author = "George Orwell", Isbn = "9780451524935", AvailableCopies = 4 },
-                new Book { Title = "Pride and Prejudice", Author = "Jane Austen", Isbn = "9780141439518", AvailableCopies = 2 },
-                new Book { Title = "The Catcher in the Rye", Author = "J.D. Salinger", Isbn = "9780316769488", AvailableCopies = 6 }
-            };
+        if (await context.Books.AnyAsync())
+            return;
 
-            context.Books.AddRange(books);
-            await context.SaveChangesAsync();
-        }
+        context.Books.AddRange(
+            new Book { Title = "Clean Code", Author = "Robert C. Martin", Isbn = "9780000000001", TotalCopies = 3, AvailableCopies = 3 },
+            new Book { Title = "The Pragmatic Programmer", Author = "Andrew Hunt and David Thomas", Isbn = "9780000000002", TotalCopies = 2, AvailableCopies = 2 },
+            new Book { Title = "Introduction to Algorithms", Author = "Thomas H. Cormen", Isbn = "9780000000003", TotalCopies = 2, AvailableCopies = 2 },
+            new Book { Title = "Database System Concepts", Author = "Abraham Silberschatz", Isbn = "9780000000004", TotalCopies = 3, AvailableCopies = 3 },
+            new Book { Title = "Computer Networking: A Top-Down Approach", Author = "James F. Kurose", Isbn = "9780000000005", TotalCopies = 2, AvailableCopies = 2 },
+            new Book { Title = "Operating System Concepts", Author = "Abraham Silberschatz", Isbn = "9780000000006", TotalCopies = 2, AvailableCopies = 2 },
+            new Book { Title = "Discrete Mathematics and Its Applications", Author = "Kenneth H. Rosen", Isbn = "9780000000007", TotalCopies = 4, AvailableCopies = 4 },
+            new Book { Title = "Principles of Accounting", Author = "Jerry J. Weygandt", Isbn = "9780000000008", TotalCopies = 3, AvailableCopies = 3 },
+            new Book { Title = "Noli Me Tangere", Author = "Jose Rizal", Isbn = "9780000000009", TotalCopies = 5, AvailableCopies = 5 },
+            new Book { Title = "El Filibusterismo", Author = "Jose Rizal", Isbn = "9780000000010", TotalCopies = 5, AvailableCopies = 5 },
+            new Book { Title = "Philippine History", Author = "Teodoro A. Agoncillo", Isbn = "9780000000011", TotalCopies = 3, AvailableCopies = 3 },
+            new Book { Title = "General Psychology", Author = "Saundra K. Ciccarelli", Isbn = "9780000000012", TotalCopies = 2, AvailableCopies = 2 },
+            new Book { Title = "Engineering Mechanics: Statics", Author = "Russell C. Hibbeler", Isbn = "9780000000013", TotalCopies = 2, AvailableCopies = 2 },
+            new Book { Title = "Calculus: Early Transcendentals", Author = "James Stewart", Isbn = "9780000000014", TotalCopies = 3, AvailableCopies = 3 },
+            new Book { Title = "Research Methods in Education", Author = "Louis Cohen", Isbn = "9780000000015", TotalCopies = 2, AvailableCopies = 2 }
+        );
+
+        await context.SaveChangesAsync();
     }
 }
