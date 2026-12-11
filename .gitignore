@@ -1,15 +1,19 @@
-# .NET build files
+# .NET build output
 bin/
 obj/
+
+# Visual Studio
+.vs/
 
 # Local database
 *.db
 *.db-shm
 *.db-wal
 
-# macOS files
-.DS_Store
+# User-specific files
+*.user
+*.suo
 
-# IDE files
-.vs/
-.idea/
+# OS files
+.DS_Store
+Thumbs.db

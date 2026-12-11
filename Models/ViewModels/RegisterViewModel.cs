@@ -23,7 +23,7 @@ public class RegisterViewModel
     [Required]
     public string Program { get; set; } = string.Empty;
 
-    [Required, MaxLength(20)]
+    [Required]
     [Display(Name = "Year & Section")]
     public string YearLevel { get; set; } = string.Empty;
 
