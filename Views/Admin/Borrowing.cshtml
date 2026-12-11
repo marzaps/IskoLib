@@ -1,0 +1,207 @@
+@{
+    ViewData["Title"] = "Borrowing Transactions";
+    ViewData["Active"] = "Borrowing";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<header class="page-head">
+    <h1>BORROWING TRANSACTIONS</h1>
+    <p class="subtitle">Track borrowed books, due dates and returns.</p>
+</header>
+
+<div class="table-wrap">
+
+    <div class="table-tab">
+        <div class="table-top">
+
+            <button type="button" class="filter-btn on" id="allBtn">All</button>
+
+            <div class="filter-wrap">
+                <button type="button" class="filter-btn" id="filterBtn"
+                        aria-expanded="false" aria-controls="filterMenu">
+                    <i class="ti ti-filter" aria-hidden="true"></i>
+                    <span id="filterLabel">Filter</span>
+                </button>
+
+                <div class="filter-menu" id="filterMenu" hidden>
+                    <p class="menu-label">SORT BY</p>
+                    <label><input type="radio" name="sort" value="borrowed-desc"> Date Borrowed (Newest to Oldest)</label>
+                    <label><input type="radio" name="sort" value="due-desc"> Due Date (Newest to Oldest)</label>
+
+                    <p class="menu-label">STATUS</p>
+                    <label><input type="radio" name="status" value="borrowed"> Borrowed</label>
+                    <label><input type="radio" name="status" value="overdue"> Overdue</label>
+                    <label><input type="radio" name="status" value="returned"> Returned</label>
+
+                    <div class="menu-actions">
+                        <button type="button" id="clearBtn">Clear</button>
+                        <button type="button" id="applyBtn">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <i class="ti ti-search" aria-hidden="true"></i>
+                <input type="text" id="searchInput"
+                       placeholder="Search by Name or Library ID"
+                       aria-label="Search borrowing transactions">
+                <button type="button" class="search-clear" id="searchClear"
+                        aria-label="Clear search" hidden>
+                    <i class="ti ti-x" aria-hidden="true"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="table-frame">
+        <div class="table-panel">
+
+            <div class="t-grid cols-borrow t-head">
+                <span class="pill">Name</span>
+                <span class="pill">Library ID</span>
+                <span class="pill">Book</span>
+                <span class="pill">ISBN</span>
+                <span class="pill">Date Borrowed</span>
+                <span class="pill">Due Date</span>
+                <span class="pill">Status</span>
+            </div>
+
+            <div id="borrowRows"></div>
+
+            <p class="empty-row" id="emptyRow" hidden>No transactions found.</p>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+    (function () {
+        const rowsBox     = document.getElementById("borrowRows");
+        const emptyRow    = document.getElementById("emptyRow");
+        const searchInput = document.getElementById("searchInput");
+        const searchClear = document.getElementById("searchClear");
+        const filterBtn   = document.getElementById("filterBtn");
+        const filterMenu  = document.getElementById("filterMenu");
+
+        function fmtDate(value) {
+            if (!value) return "-";
+            return new Date(value).toLocaleDateString([], {
+                month: "short", day: "numeric", year: "numeric"
+            });
+        }
+
+        function selected(name) {
+            const el = document.querySelector('input[name="' + name + '"]:checked');
+            return el ? el.value : "";
+        }
+
+        function getVisibleBorrowings() {
+            const q = searchInput.value.trim().toLowerCase();
+            const status = selected("status");
+            const sort = selected("sort");
+
+            let list = getBorrowings().filter(b =>
+                !q ||
+                (b.name || "").toLowerCase().includes(q) ||
+                String(b.libraryId || "").toLowerCase().includes(q)
+            );
+
+            if (status) {
+                list = list.filter(b => getBorrowStatus(b) === status);
+            }
+
+            if (sort === "borrowed-desc") {
+                list.sort((a, b) => admTime(b.dateBorrowed) - admTime(a.dateBorrowed));
+            } else if (sort === "due-desc") {
+                list.sort((a, b) => admTime(b.dueDate) - admTime(a.dueDate));
+            }
+            return list;
+        }
+
+        function makeCell(text) {
+            const cell = document.createElement("span");
+            cell.className = "t-cell";
+            cell.textContent = text || "-";
+            return cell;
+        }
+
+        function render() {
+            const list = getVisibleBorrowings();
+            rowsBox.innerHTML = "";
+            emptyRow.hidden = list.length > 0;
+
+            list.forEach(b => {
+                const row = document.createElement("div");
+                row.className = "t-grid cols-borrow t-row";
+
+                row.appendChild(makeCell(b.name));
+                row.appendChild(makeCell(b.libraryId));
+                row.appendChild(makeCell(b.book));
+                row.appendChild(makeCell(b.isbn));
+                row.appendChild(makeCell(fmtDate(b.dateBorrowed)));
+                row.appendChild(makeCell(fmtDate(b.dueDate)));
+
+                const status = getBorrowStatus(b);
+                const statusCell = document.createElement("span");
+                statusCell.className = "t-cell";
+
+                const pill = document.createElement("span");
+                pill.className = "status " + status;
+                pill.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+
+                statusCell.appendChild(pill);
+                row.appendChild(statusCell);
+
+                rowsBox.appendChild(row);
+            });
+
+            searchClear.hidden = searchInput.value === "";
+        }
+
+        function resetMenu() {
+            filterMenu.querySelectorAll("input").forEach(i => i.checked = false);
+        }
+
+        filterBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            filterMenu.hidden = !filterMenu.hidden;
+            filterBtn.setAttribute("aria-expanded", String(!filterMenu.hidden));
+        });
+
+        document.addEventListener("click", e => {
+            if (!filterMenu.contains(e.target) && e.target !== filterBtn) {
+                filterMenu.hidden = true;
+                filterBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.getElementById("applyBtn").addEventListener("click", () => {
+            render();
+            filterMenu.hidden = true;
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+            resetMenu();
+            render();
+        });
+
+        document.getElementById("allBtn").addEventListener("click", () => {
+            resetMenu();
+            searchInput.value = "";
+            render();
+        });
+
+        searchInput.addEventListener("input", render);
+
+        searchClear.addEventListener("click", () => {
+            searchInput.value = "";
+            render();
+        });
+
+        render();
+    })();
+    </script>
+}
