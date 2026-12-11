@@ -15,7 +15,7 @@ namespace IskoLib.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("IskoLib.Models.ApplicationUser", b =>
                 {
@@ -47,6 +47,7 @@ namespace IskoLib.Migrations
 
                     b.Property<string>("LibraryId")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("LockoutEnabled")
@@ -98,12 +99,19 @@ namespace IskoLib.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LibraryId")
+                        .IsUnique();
+
                     b.HasIndex("NormalizedEmail")
                         .HasDatabaseName("EmailIndex");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("StudentNumber")
+                        .IsUnique()
+                        .HasFilter("\"StudentNumber\" <> ''");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -116,16 +124,16 @@ namespace IskoLib.Migrations
 
                     b.Property<string>("Author")
                         .IsRequired()
-                        .HasMaxLength(150)
+                        .HasMaxLength(120)
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("AvailableCopies")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
-
-                    b.Property<int>("Copies")
-                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Isbn")
                         .IsRequired()
@@ -137,7 +145,13 @@ namespace IskoLib.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("TotalCopies")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("Isbn")
+                        .IsUnique();
 
                     b.ToTable("Books");
                 });
@@ -148,16 +162,26 @@ namespace IskoLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("BookId")
+                    b.Property<int?>("BookId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("DateBorrowed")
+                    b.Property<string>("BookTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("DueDate")
+                    b.Property<DateTime>("BorrowedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime?>("ReturnedDate")
+                    b.Property<DateTime>("DueAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Isbn")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReturnedAt")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UserId")
@@ -168,7 +192,9 @@ namespace IskoLib.Migrations
 
                     b.HasIndex("BookId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "Isbn")
+                        .IsUnique()
+                        .HasFilter("\"ReturnedAt\" IS NULL");
 
                     b.ToTable("Borrowings");
                 });
@@ -247,6 +273,36 @@ namespace IskoLib.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("LibrarySettings");
+                });
+
+            modelBuilder.Entity("IskoLib.Models.LibraryVisit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("TimeIn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("TimeOut")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("\"TimeOut\" IS NULL");
+
+                    b.ToTable("LibraryVisits");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -382,8 +438,7 @@ namespace IskoLib.Migrations
                     b.HasOne("IskoLib.Models.Book", "Book")
                         .WithMany()
                         .HasForeignKey("BookId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("IskoLib.Models.ApplicationUser", "User")
                         .WithMany()
@@ -397,6 +452,17 @@ namespace IskoLib.Migrations
                 });
 
             modelBuilder.Entity("IskoLib.Models.ContactMessage", b =>
+                {
+                    b.HasOne("IskoLib.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("IskoLib.Models.LibraryVisit", b =>
                 {
                     b.HasOne("IskoLib.Models.ApplicationUser", "User")
                         .WithMany()

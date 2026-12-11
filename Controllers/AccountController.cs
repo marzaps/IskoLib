@@ -157,7 +157,7 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
-            return RedirectToAction("Profile");
+            return RedirectToAction("Index", "Profile");
         }
 
         foreach (var error in result.Errors)
@@ -229,7 +229,7 @@ public class AccountController : Controller
         if (!new EmailAddressAttribute().IsValid(email))
         {
             TempData["Error"] = "Please enter a valid email address.";
-            return RedirectToAction("Profile");
+            return RedirectToAction("Index", "Profile");
         }
 
         // The College comes from the Program, so check that the Program exists
@@ -238,13 +238,13 @@ public class AccountController : Controller
         if (college == null)
         {
             TempData["Error"] = "Please choose a valid program.";
-            return RedirectToAction("Profile");
+            return RedirectToAction("Index", "Profile");
         }
 
         if (yearLevel.Length == 0 || yearLevel.Length > 20)
         {
             TempData["Error"] = "Please enter your year and section.";
-            return RedirectToAction("Profile");
+            return RedirectToAction("Index", "Profile");
         }
 
         // Is another account already using this email?
@@ -252,7 +252,7 @@ public class AccountController : Controller
         if (other != null && other.Id != user.Id)
         {
             TempData["Error"] = "That email is already used by another account.";
-            return RedirectToAction("Profile");
+            return RedirectToAction("Index", "Profile");
         }
 
         // Password is optional: blank means keep the current one
@@ -261,20 +261,20 @@ public class AccountController : Controller
             if (string.IsNullOrEmpty(currentPassword))
             {
                 TempData["Error"] = "Please enter your current password to set a new one.";
-                return RedirectToAction("Profile");
+                return RedirectToAction("Index", "Profile");
             }
 
             if (newPassword != confirmPassword)
             {
                 TempData["Error"] = "The new passwords do not match.";
-                return RedirectToAction("Profile");
+                return RedirectToAction("Index", "Profile");
             }
 
             var pw = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
             if (!pw.Succeeded)
             {
                 TempData["Error"] = string.Join(" ", pw.Errors.Select(e => e.Description));
-                return RedirectToAction("Profile");
+                return RedirectToAction("Index", "Profile");
             }
         }
 
@@ -303,7 +303,7 @@ public class AccountController : Controller
             TempData["Error"] = string.Join(" ", result.Errors.Select(e => e.Description));
         }
 
-        return RedirectToAction("Profile");
+        return RedirectToAction("Index", "Profile");
     }
     
     
@@ -347,7 +347,7 @@ public class AccountController : Controller
             // Students who already have a Library ID go to their Profile
             if (user != null && !string.IsNullOrEmpty(user.StudentNumber))
             {
-                return RedirectToAction("Profile");
+                return RedirectToAction("Index", "Profile");
             }
 
             // Others still need to finish the Registration form
