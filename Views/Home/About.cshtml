@@ -1,0 +1,264 @@
+
+
+@{
+    Layout = null;
+    ViewData["Title"] = "About - IskoLib";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - IskoLib</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" href="@Url.Content("~/student/images/iskolib-icon.svg")" type="image/svg+xml">
+    <link rel="stylesheet" href="@Url.Content("~/student/css/base.css")">
+    <link rel="stylesheet" href="@Url.Content("~/student/css/about.css")">
+</head>
+
+<body class="page-about" data-page="about">
+
+    <!-- Navigation Bar -->
+    <div id="site-navbar"></div>
+
+    <main class="about-main">
+
+        <!-- 1. ABOUT US -->
+        <section class="ab-section reveal">
+            <div class="ab-intro-row">
+
+                <div class="carousel">
+                    <img class="slide active" src="@Url.Content("~/student/images/Library1.jpg")" alt="Library 1">
+                    <img class="slide" src="@Url.Content("~/student/images/Library2.jpg")" alt="Library 2">
+                    <img class="slide" src="@Url.Content("~/student/images/Library3.jpg")" alt="Library 3">
+
+                    <button class="car-btn car-prev" aria-label="Previous photo">&#10094;</button>
+                    <button class="car-btn car-next" aria-label="Next photo">&#10095;</button>
+                    <div class="car-dots"></div>
+                </div>
+
+                <div class="who">
+                    <span class="pill">Who we are</span>
+                    <div class="who-box">
+                        <p>
+                            IskoLib is a web-based library management
+                            system designed to make library visits and
+                            borrowing more convenient and accessible.
+                            Developed from the PUP community, for the PUP community,
+                            it provides students and library users with a simpler way
+                            to navigate library services, manage borrowing activities,
+                            and stay informed.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="ab-title">
+                <span class="bookmark" aria-hidden="true"></span>
+                <h2>About Us</h2>
+            </div>
+        </section>
+
+        <!-- 2. BARRIERS AND SOLUTIONS -->
+        <section class="ab-section bs reveal">
+
+            <div class="bs-col">
+                <span class="pill">The Barriers</span>
+                <div class="bs-card">
+
+                    <div class="bs-item">
+                        <span class="bs-num">01</span>
+                        <h3>Complicated Library Processes</h3>
+                        <p>
+                            Traditional library procedures can make
+                            registration, check-ins, and borrowing feel
+                            time-consuming and inconvenient.
+                        </p>
+                    </div>
+
+                    <div class="bs-item">
+                        <span class="bs-num">02</span>
+                        <h3>Limited Access to Library Information</h3>
+                        <p>
+                            Students may find it difficult to locate
+                            important library information, services, and
+                            procedures in one place.
+                        </p>
+                    </div>
+
+                    <div class="bs-item">
+                        <span class="bs-num">03</span>
+                        <h3>Inefficient Transaction Management</h3>
+                        <p>
+                            Manually managing library visits and borrowing
+                            activities can make tracking and organizing transactions
+                            challenging.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="bs-col">
+                <span class="pill">Our Solution</span>
+                <div class="bs-card">
+
+                    <div class="bs-item">
+                        <span class="bs-num">01</span>
+                        <h3>Everything in One Place</h3>
+                        <p>
+                            IskoLib provides an easier way to register,
+                            check in, and access library services
+                            through a centralized platform.
+                        </p>
+                    </div>
+
+                    <div class="bs-item">
+                        <span class="bs-num">02</span>
+                        <h3>Easy to Navigate</h3>
+                        <p>
+                            Important library details and services are
+                            organized in one platform, making information
+                            easier to find and access.
+                        </p>
+                    </div>
+
+                    <div class="bs-item">
+                        <span class="bs-num">03</span>
+                        <h3>Organized Library Management</h3>
+                        <p>
+                            IskoLib helps streamline the management of
+                            library visits and borrowing activities through
+                            a more organized digital system.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 3. THE CREATORS -->
+        <section class="ab-section ab-team reveal">
+            <span class="pill">The Minds Behind Us</span>
+
+            <div class="team-panel">
+
+                <article class="member">
+                    <img class="avatar" src="@Url.Content("~/student/images/A.jpg")" alt="Marizza P. Apis">
+                    <h3>Marizza P. Apis</h3>
+                    <p class="role">Backend Developer</p>
+                    <p class="desc">
+                        Responsible for developing the system's backend functionality,
+                        managing data, and ensuring that its features work properly.
+                    </p>
+                </article>
+
+                <article class="member">
+                    <img class="avatar" src="@Url.Content("~/student/images/B.jpg")" alt="Rhaine Venice B. Bonador">
+                    <h3>Rhaine Venice B. Bonador</h3>
+                    <p class="role">UI/UX, Frontend Developer</p>
+                    <p class="desc">
+                        Responsible for designing the user interface and experience,
+                        developing the website's visual components, and ensuring
+                        an accessible and user-friendly design.
+                    </p>
+                </article>
+
+                <article class="member">
+                    <img class="avatar" src="@Url.Content("~/student/images/C.jpg")" alt="Antoinette Grace Q. Regondola">
+                    <h3>Antoinette Grace Q. Regondola</h3>
+                    <p class="role">Backend Developer</p>
+                    <p class="desc">
+                        Focuses on implementing backend features, handling system
+                        operations, and supporting the functionality of the platform.
+                    </p>
+                </article>
+
+                <article class="member">
+                    <img class="avatar" src="@Url.Content("~/student/images/D.jpg")" alt="Sheena M. Salvador">
+                    <h3>Sheena M. Salvador</h3>
+                    <p class="role">UI/UX, Frontend Developer</p>
+                    <p class="desc">
+                        Contributes to the website's interface and visual design,
+                        developing frontend components that make the platform
+                        intuitive and easy to navigate.
+                    </p>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <div id="site-footer"></div>
+
+    <script src="@Url.Content("~/student/js/layout.js")"></script>
+
+    <script>
+        document.documentElement.classList.add('js');
+
+        // Fade sections in while scrolling
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+        // Photo carousel
+        const slides = [...document.querySelectorAll('.slide')];
+        const dotsBox = document.querySelector('.car-dots');
+        let current = 0, timer;
+
+        slides.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.setAttribute('aria-label', 'Photo ' + (i + 1));
+            dot.addEventListener('click', () => {
+                show(i);
+                restart();
+            });
+            dotsBox.appendChild(dot);
+        });
+
+        const dots = [...dotsBox.children];
+
+        function show(i) {
+            current = (i + slides.length) % slides.length;
+            slides.forEach((s, k) => s.classList.toggle('active', k === current));
+            dots.forEach((d, k) => d.classList.toggle('active', k === current));
+        }
+
+        function restart() {
+            clearInterval(timer);
+            timer = setInterval(() => show(current + 1), 5000);
+        }
+
+        document.querySelector('.car-prev').addEventListener('click', () => {
+            show(current - 1);
+            restart();
+        });
+
+        document.querySelector('.car-next').addEventListener('click', () => {
+            show(current + 1);
+            restart();
+        });
+
+        show(0);
+        restart();
+    </script>
+
+</body>
+</html>
+

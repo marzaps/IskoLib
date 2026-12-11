@@ -1,0 +1,175 @@
+@{
+    ViewData["Title"] = "Students";
+    ViewData["Active"] = "Student";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<header class="page-head">
+    <h1>STUDENTS</h1>
+    <p class="subtitle">View and manage registered students.</p>
+</header>
+
+<div class="table-wrap">
+
+    <div class="table-tab">
+        <div class="table-top">
+
+            <button type="button" class="filter-btn on" id="allBtn">All</button>
+
+            <div class="filter-wrap">
+                <button type="button" class="filter-btn" id="filterBtn"
+                        aria-expanded="false" aria-controls="filterMenu">
+                    <i class="ti ti-filter" aria-hidden="true"></i>
+                    <span id="filterLabel">Filter</span>
+                </button>
+
+                <div class="filter-menu" id="filterMenu" hidden>
+                    <p class="menu-label">NAME</p>
+                    <label><input type="radio" name="sort" value="name-asc"> A–Z</label>
+                    <label><input type="radio" name="sort" value="name-desc"> Z–A</label>
+
+                    <p class="menu-label">LIBRARY ID</p>
+                    <label><input type="radio" name="sort" value="id-desc"> Highest to Lowest</label>
+
+                    <div class="menu-actions">
+                        <button type="button" id="clearBtn">Clear</button>
+                        <button type="button" id="applyBtn">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <i class="ti ti-search" aria-hidden="true"></i>
+                <input type="text" id="searchInput"
+                       placeholder="Search by Name or Library ID"
+                       aria-label="Search students">
+                <button type="button" class="search-clear" id="searchClear"
+                        aria-label="Clear search" hidden>
+                    <i class="ti ti-x" aria-hidden="true"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="table-frame">
+        <div class="table-panel">
+
+            <div class="t-grid cols-students-id t-head">
+                <span class="pill">Name</span>
+                <span class="pill">Email</span>
+                <span class="pill">Library ID</span>
+            </div>
+
+            <div id="studentRows"></div>
+
+            <p class="empty-row" id="emptyRow" hidden>No students found.</p>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+    (function () {
+        const rowsBox     = document.getElementById("studentRows");
+        const emptyRow    = document.getElementById("emptyRow");
+        const searchInput = document.getElementById("searchInput");
+        const searchClear = document.getElementById("searchClear");
+        const filterBtn   = document.getElementById("filterBtn");
+        const filterMenu  = document.getElementById("filterMenu");
+
+        function selectedSort() {
+            const el = document.querySelector('input[name="sort"]:checked');
+            return el ? el.value : "";
+        }
+
+        function getVisibleStudents() {
+            const q = searchInput.value.trim().toLowerCase();
+
+            const list = getStudents().filter(s =>
+                !q ||
+                (s.name || "").toLowerCase().includes(q) ||
+                String(s.libraryId || "").toLowerCase().includes(q)
+            );
+
+            const sort = selectedSort();
+            if (sort === "name-asc") {
+                list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+            } else if (sort === "name-desc") {
+                list.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
+            } else if (sort === "id-desc") {
+                list.sort((a, b) =>
+                    String(b.libraryId).localeCompare(String(a.libraryId), undefined, { numeric: true })
+                );
+            }
+            return list;
+        }
+
+        function render() {
+            const list = getVisibleStudents();
+            rowsBox.innerHTML = "";
+            emptyRow.hidden = list.length > 0;
+
+            list.forEach(s => {
+                const row = document.createElement("div");
+                row.className = "t-grid cols-students-id t-row";
+
+                [s.name, s.email, s.libraryId].forEach(text => {
+                    const cell = document.createElement("span");
+                    cell.className = "t-cell";
+                    cell.textContent = text || "-";
+                    row.appendChild(cell);
+                });
+
+                rowsBox.appendChild(row);
+            });
+
+            searchClear.hidden = searchInput.value === "";
+        }
+
+        function resetMenu() {
+            filterMenu.querySelectorAll("input").forEach(i => i.checked = false);
+        }
+
+        filterBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            filterMenu.hidden = !filterMenu.hidden;
+            filterBtn.setAttribute("aria-expanded", String(!filterMenu.hidden));
+        });
+
+        document.addEventListener("click", e => {
+            if (!filterMenu.contains(e.target) && e.target !== filterBtn && !filterBtn.contains(e.target)) {
+                filterMenu.hidden = true;
+                filterBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.getElementById("applyBtn").addEventListener("click", () => {
+            render();
+            filterMenu.hidden = true;
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+            resetMenu();
+            render();
+        });
+
+        document.getElementById("allBtn").addEventListener("click", () => {
+            resetMenu();
+            searchInput.value = "";
+            render();
+        });
+
+        searchInput.addEventListener("input", render);
+
+        searchClear.addEventListener("click", () => {
+            searchInput.value = "";
+            render();
+        });
+
+        render();
+    })();
+    </script>
+}

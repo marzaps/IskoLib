@@ -17,19 +17,16 @@ public class RegisterViewModel
     [Display(Name = "Email Address")]
     public string Email { get; set; } = string.Empty;
 
-    // Not on the form: the controller works this out from the Program
+    [Required]
     public string College { get; set; } = string.Empty;
 
     [Required]
     public string Program { get; set; } = string.Empty;
 
-<<<<<<< HEAD
     [Required]
     [Display(Name = "Year & Section")]
     public string YearLevel { get; set; } = string.Empty;
 
-=======
->>>>>>> ddba472b7f2e367d1ea2159041c1e6d798ce8411
     // Dropdown for Colleges and Program
     public List<SelectListItem> Colleges { get; set; } = new();
     public List<SelectListItem> Programs { get; set; } = new();

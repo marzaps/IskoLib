@@ -1,0 +1,630 @@
+.profile-main {
+    padding: 39px 20px 100px;
+    gap: 64px;
+}
+
+.pr-section {
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* ---- top row ---- */
+.pr-top {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+    text-align: left;
+}
+
+.pr-card {
+    padding: 36px;
+    background: var(--peach);
+    border-radius: 32px;
+    box-shadow: 0 18px 40px rgba(133, 0, 38, 0.12);
+}
+
+.pr-id {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 38px;
+}
+
+.pr-avatar {
+    flex: none;
+    width: 104px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+    background: var(--maroon);
+    color: #fff;
+    border: 6px solid var(--yellow);
+    border-radius: 50%;
+    font-size: 34px;
+    font-weight: 600;
+}
+
+.pr-name {
+    display: block;
+    font-size: clamp(22px, 2.2vw, 30px);
+    line-height: 1.2;
+}
+
+.pr-idpill {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 22px;
+    background: var(--yellow);
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.pr-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.pr-field {
+    padding: 16px 20px;
+    background: var(--cream);
+    border-radius: 20px;
+}
+
+.pr-field.wide { grid-column: span 2; }
+
+.pr-field span {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--maroon);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.pr-field strong {
+    font-size: 16px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+/* ---- time-in card ---- */
+.pr-timein {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 32px;
+    background: var(--maroon);
+    color: #fff;
+    border-radius: 32px;
+    box-shadow: 0 18px 40px rgba(133, 0, 38, 0.3);
+}
+
+.pr-tag {
+    align-self: flex-start;
+    padding: 10px 30px;
+    background: var(--yellow);
+    color: var(--black);
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.pr-now { font-size: 15px; }
+
+.pr-timein form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.pr-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.pr-reasons legend {
+    width: 100%;
+    margin-bottom: 12px;
+    color: var(--yellow);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.pr-reason { position: relative; }
+
+/* the real radio button is hidden; its label is the pill */
+.pr-reason input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.pr-reason label {
+    display: block;
+    padding: 11px 22px;
+    border: 2px solid var(--yellow);
+    border-radius: 50px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color 0.3s, color 0.3s, transform 0.3s;
+}
+
+.pr-reason:hover label { transform: translateY(-2px); }
+
+.pr-reason input:checked + label {
+    background: var(--yellow);
+    color: var(--black);
+}
+
+.pr-reason input:focus-visible + label {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+}
+
+.pr-other {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--cream);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.pr-other input {
+    padding: 12px 16px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--black);
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.pr-other input:focus {
+    outline: none;
+    border-color: var(--yellow);
+}
+
+.pr-submit {
+    margin-top: auto;
+    padding: 16px 30px;
+    border: 0;
+    border-radius: 50px;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.pr-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- sections with a yellow label ---- */
+.pr-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+.pr-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.pr-stat {
+    padding: 26px 24px;
+    background: var(--peach);
+    border-radius: 28px;
+    text-align: left;
+}
+
+.pr-stat strong {
+    display: block;
+    color: var(--maroon);
+    font-size: clamp(32px, 3.4vw, 46px);
+    line-height: 1.1;
+}
+
+.pr-stat span {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.pr-panel {
+    width: 100%;
+    padding: 30px;
+    background: var(--peach);
+    border-radius: 32px;
+    text-align: left;
+}
+
+/* ---- borrowed books ---- */
+.pr-books {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pr-book {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 18px 24px;
+    background: var(--cream);
+    border-radius: 22px;
+}
+
+.pr-book-info strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 18px;
+}
+
+.pr-book-info span { font-size: 14px; }
+
+.pr-chip {
+    flex: none;
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pr-chip-borrowed { background: var(--yellow); }
+.pr-chip-returned { background: var(--peach);  color: var(--maroon); }
+.pr-chip-overdue  { background: var(--maroon); color: #fff; }
+
+/* ---- visit history ---- */
+.pr-table-wrap { overflow-x: auto; }
+
+.pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.pr-table th {
+    padding: 0 16px 12px;
+    color: var(--maroon);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.pr-table td {
+    padding: 16px;
+    border-top: 1px solid rgba(133, 0, 38, 0.2);
+    font-size: 16px;
+    text-align: center;
+}
+
+.pr-empty {
+    padding: 10px 0 0;
+    text-align: center;
+}
+
+/* ---- responsive ---- */
+@media (max-width: 1000px) {
+    .pr-top { grid-template-columns: 1fr; }
+    .pr-timein { order: -1; }              /* time-in comes first on tablets and phones */
+    .pr-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .profile-main { padding-top: 16px; }
+    .pr-card, .pr-timein, .pr-panel { padding: 24px; }
+    .pr-id { flex-direction: column; text-align: center; }
+    .pr-fields { grid-template-columns: 1fr; }
+    .pr-field.wide { grid-column: auto; }
+    .pr-stats { grid-template-columns: 1fr; }
+    .pr-book { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---- action card steps ---- */
+.pr-view {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.pr-prompt {
+    color: var(--cream);
+    font-size: 15px;
+}
+
+.pr-choices {
+    display: grid;
+    gap: 16px;
+}
+
+.pr-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 22px 26px;
+    border: 2px solid var(--yellow);
+    border-radius: 24px;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s, transform 0.3s;
+}
+
+.pr-choice strong {
+    font-size: 19px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.pr-choice span {
+    color: var(--cream);
+    font-size: 14px;
+    transition: color 0.3s;
+}
+
+.pr-choice:hover {
+    background: var(--yellow);
+    color: var(--black);
+    transform: translateY(-3px);
+}
+
+.pr-choice:hover span { color: var(--black); }
+
+.pr-back {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--yellow);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+}
+
+.pr-back:hover { text-decoration: underline; }
+
+.pr-msg {
+    padding: 12px 18px;
+    background: var(--yellow);
+    color: var(--black);
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Proceed button before a reason is chosen */
+.pr-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* =================================
+   SETTINGS: floating button, menu, toast
+================================= */
+
+/* floating button: stays in the upper left while the page scrolls */
+.settings {
+    position: fixed;
+    top: 28px;
+    left: 24px;
+    z-index: 50;
+}
+
+.settings-btn {
+    width: 78px;
+    height: 78px;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--yellow);
+    border-radius: 50%;
+    background: var(--maroon);
+    color: var(--yellow);
+    box-shadow: 0 10px 24px rgba(133, 0, 38, 0.35);
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s, transform 0.3s;
+}
+
+.settings-btn svg {
+    width: 36px;
+    height: 36px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.5s ease;
+}
+
+.settings-btn:hover,
+.settings-btn[aria-expanded="true"] {
+    background: var(--yellow);
+    color: var(--maroon);
+}
+
+.settings-btn:hover { transform: translateY(-2px); }
+
+.settings-btn:hover svg,
+.settings-btn[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+.settings-btn:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
+
+/* menu */
+.settings-menu {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 0;
+    width: 280px;
+    padding: 10px;
+    background: var(--cream);
+    border-radius: 22px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+    animation: menuIn 0.2s ease;
+}
+
+@keyframes menuIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--black);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.menu-item svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--maroon);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+    background: var(--yellow);
+    outline: none;
+}
+
+.menu-sep {
+    height: 1px;
+    margin: 8px 10px;
+    background: rgba(133, 0, 38, 0.2);
+}
+
+.menu-logout { color: var(--maroon); font-weight: 600; }
+
+/* confirmation message */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 36px;
+    z-index: 100;
+    padding: 14px 30px;
+    background: var(--yellow);
+    color: var(--black);
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+    transform: translateX(-50%);
+}
+
+/* phones and tablets */
+@media (max-width: 900px) {
+    .settings { top: 14px; left: 14px; }
+    .settings-btn { width: 60px; height: 60px; }
+    .settings-btn svg { width: 30px; height: 30px; }
+    .settings-menu { width: min(280px, 80vw); }
+    .settings ~ .navbar { margin-top: 90px; }
+}
+
+/* =================================
+   BORROWED BOOK TITLE + ISBN ROW
+================================= */
+.pr-book-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 40px;                 /* space between the title and the ISBN */
+    margin-bottom: 4px;
+}
+
+.pr-book-info .pr-book-head strong { margin-bottom: 0; }
+
+.pr-book-info .pr-book-isbn {
+    font-size: 18px;               /* same size as the title */
+    font-weight: 400;
+}
+
+/* =================================
+   SMALL LOGO (top of the profile page)
+================================= */
+.page-logo {
+    display: block;
+    margin-bottom: -32px;
+    transition: transform 0.3s ease;
+}
+
+.page-logo:hover { transform: translateY(-2px); }
+
+.page-logo-img {
+    display: block;
+    height: 120px;
+    width: auto;
+    max-width: 100%;
+    filter: drop-shadow(0 8px 12px rgba(133, 0, 38, 0.35));
+}
+
+/* top spacing now that the navbar is gone */
+.profile-main { padding-top: 16px; }
+
+/* phones and tablets */
+@media (max-width: 900px) {
+    .page-logo-img { height: 80px; }
+    .profile-main  { padding-top: 24px; }
+}

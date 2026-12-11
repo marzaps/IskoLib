@@ -17,8 +17,8 @@ public class ApplicationUser : IdentityUser
 
     [Required, MaxLength(20)]
     [Display(Name = "Library ID")]
-    public string LibraryId { get; set; } = 
-        "LIB-" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
+
+    public string LibraryId { get; set; } = string.Empty;
 
     [Required, MaxLength(20)]
     public string YearLevel { get; set; } = string.Empty;

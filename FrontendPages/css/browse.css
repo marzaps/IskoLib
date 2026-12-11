@@ -1,0 +1,377 @@
+.books-main {
+    padding: 30px 20px 100px;
+    gap: 44px;
+}
+
+/* top spacing now that the navbar is gone */
+.books-main { padding-top: 60px; }
+
+.bk-section {
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* ---- header ---- */
+.bk-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+}
+
+.bk-back {
+    align-self: flex-start;
+    color: var(--maroon);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition: transform 0.3s;
+}
+
+.bk-back:hover { transform: translateX(-4px); text-decoration: underline; }
+
+.bk-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+}
+
+.bk-title h1 {
+    font-size: clamp(36px, 5.2vw, 74px);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.bk-sub {
+    max-width: 560px;
+    font-size: clamp(15px, 1.3vw, 18px);
+    line-height: 1.6;
+}
+
+/* ---- search bar ---- */
+.bk-search {
+    width: min(760px, 100%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 6px 6px 24px;
+    background: #fff;
+    border: 2px solid var(--maroon);
+    border-radius: 50px;
+    box-shadow: 0 18px 40px rgba(133, 0, 38, 0.15);
+    transition: box-shadow 0.3s;
+}
+
+.bk-search:focus-within {
+    box-shadow: 0 0 0 5px var(--yellow), 0 18px 40px rgba(133, 0, 38, 0.18);
+}
+
+.bk-search > svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: var(--maroon);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bk-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--black);
+    font-family: inherit;
+    font-size: 18px;
+}
+
+.bk-search input:focus { outline: none; }
+
+.bk-go {
+    padding: 14px 34px;
+    border: 0;
+    border-radius: 50px;
+    background: var(--maroon);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.bk-go:hover { background: var(--yellow); color: var(--black); }
+
+/* ---- topic chips ---- */
+.bk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.bk-chip {
+    padding: 10px 24px;
+    border: 2px solid var(--maroon);
+    border-radius: 50px;
+    background: transparent;
+    color: var(--maroon);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s, transform 0.3s;
+}
+
+.bk-chip:hover {
+    background: var(--maroon);
+    color: #fff;
+    transform: translateY(-3px);
+}
+
+/* ---- results ---- */
+.bk-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+}
+
+.bk-status {
+    min-height: 24px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.bk-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 26px;
+}
+
+/* empty state before the first search */
+.bk-empty {
+    max-width: 420px;
+    padding: 36px 30px;
+    background: color-mix(in srgb, var(--peach) 70%, transparent);
+    border-radius: 32px;
+    text-align: center;
+}
+
+.bk-empty svg {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 14px;
+    fill: none;
+    stroke: var(--maroon);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bk-empty p { font-size: 16px; line-height: 1.6; }
+
+/* ---- book cards ---- */
+.book-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 18px;
+    background: var(--peach);
+    border-radius: 28px;
+    text-align: left;
+    box-shadow: 0 14px 26px rgba(133, 0, 38, 0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.book-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 22px 36px rgba(133, 0, 38, 0.25);
+}
+
+.book-cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    margin-bottom: 6px;
+    object-fit: cover;
+    background: var(--cream);
+    border-radius: 16px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+}
+
+.book-cover.placeholder {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, var(--maroon), #5a0019);
+}
+
+.book-cover.placeholder svg {
+    width: 44%;
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* title: always reserves two lines, so every card in a row lines up */
+.book-card h3 {
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* author and ISBN: one line each, so nothing pushes the button around */
+.book-author,
+.book-isbn {
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.book-author {
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.book-isbn {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    opacity: 0.75;
+}
+
+.book-year {
+    padding: 4px 14px;
+    background: var(--yellow);
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+}
+
+/* the Borrow button sticks to the bottom of every card */
+.bk-borrow {
+    width: 100%;
+    margin-top: auto;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 50px;
+    background: var(--maroon);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.bk-borrow:hover { background: var(--yellow); color: var(--black); }
+
+/* loading placeholders */
+.book-card.skeleton { pointer-events: none; }
+.book-card.skeleton:hover { transform: none; }
+
+.skeleton .book-cover,
+.sk-line {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.35) 25%, rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0.35) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    box-shadow: none;
+}
+
+.sk-line { width: 100%; height: 14px; border-radius: 8px; }
+.sk-line.short { width: 60%; }
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+.bk-credit { font-size: 13px; opacity: 0.75; }
+.bk-credit a { color: var(--maroon); }
+
+/* ---- "request submitted" pop-up extras ---- */
+.dlg-check {
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+    background: var(--maroon);
+    border: 3px solid var(--yellow);
+    border-radius: 50%;
+}
+
+.dlg-check svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.done-isbn {
+    margin-top: 10px;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+}
+
+/* ---- phones ---- */
+@media (max-width: 600px) {
+    .bk-search { flex-wrap: wrap; padding: 6px 6px 6px 18px; border-radius: 32px; }
+    .bk-go { width: 100%; }
+    .bk-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+    .book-card { padding: 14px; }
+    .book-card h3 { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton .book-cover,
+    .sk-line { animation: none; }
+    .book-card { transition: none; }
+}
+
+/* =================================
+   "Back to profile" level with the title
+================================= */
+.bk-head {
+    display: grid;
+    justify-items: center;
+}
+
+.bk-back,
+.bk-title {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+.bk-back {
+    justify-self: start;
+    align-self: center;
+}
+
+/* narrow screens: the link and title would collide, so stack them again */
+@media (max-width: 700px) {
+    .bk-title { grid-row: 2; }
+}

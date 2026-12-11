@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Books - IskoLib</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="images/iskolib-icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/browse.css">
+</head>
+
+<body class="page-browse" data-page="browse">
+
+<main class="books-main">
+
+    <!-- ===== TOP ROW: account details + action card ===== -->
+
+    <!-- ===== HEADER + SEARCH ===== -->
+    <section class="bk-section bk-head">
+        <a href="profile.html" class="bk-back">&larr; Back to profile</a>
+
+        <div class="bk-title">
+            <span class="bookmark" aria-hidden="true"></span>
+            <h1>Browse Books</h1>
+        </div>
+        <p class="bk-sub">Search the collection, pick a book, and let the library know you’re here to borrow it.</p>
+
+        <form class="bk-search" id="searchForm" role="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="q" placeholder="Search by title, author, topic or ISBN" aria-label="Search books" autocomplete="off" required>
+            <button type="submit" class="bk-go">Search</button>
+        </form>
+
+        <div class="bk-chips" aria-label="Quick topics">
+            <button type="button" class="bk-chip" data-q="subject:fiction">Fiction</button>
+            <button type="button" class="bk-chip" data-q="subject:science">Science</button>
+            <button type="button" class="bk-chip" data-q="subject:history">History</button>
+            <button type="button" class="bk-chip" data-q="subject:programming">Programming</button>
+            <button type="button" class="bk-chip" data-q="subject:philippines">Philippines</button>
+            <button type="button" class="bk-chip" data-q="subject:business">Business</button>
+        </div>
+    </section>
+
+    <!-- ===== RESULTS ===== -->
+    <section class="bk-section bk-results">
+        <p class="bk-status" id="status" role="status" aria-live="polite"></p>
+
+        <!-- shown before the first search -->
+        <div class="bk-empty" id="empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>
+                <path d="M12 6v13"/>
+            </svg>
+            <p>Type a title or author above, or tap a topic to start browsing.</p>
+        </div>
+
+        <div class="bk-grid" id="results"></div>
+
+        <button type="button" class="btn btn-primary" id="more" hidden>Load more</button>
+
+        <p class="bk-credit">Book details and covers from <a href="https://openlibrary.org" target="_blank" rel="noopener">Open Library</a>.</p>
+    </section>
+
+</main>
+
+    <!-- Footer -->
+<div id="site-footer"></div>
+
+<script src="js/layout.js"></script>
+
+<!-- ===== BORROW CONFIRMATION ===== -->
+<dialog class="dlg dlg-small" id="borrowDialog" aria-labelledby="borrowTitle">
+    <div class="dlg-body">
+        <h3 id="borrowTitle">Borrow this book?</h3>
+        <p><strong id="borrowBook"></strong><br><span id="borrowAuthor"></span><br><span id="borrowIsbn"></span></p>
+        <div class="dlg-actions">
+            <button type="button" class="dlg-btn" data-close>Cancel</button>
+            <button type="button" class="dlg-btn primary" id="confirmBorrow">Yes, borrow</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- ===== REQUEST SUBMITTED ===== -->
+<dialog class="dlg dlg-small" id="doneDialog" aria-labelledby="doneTitle">
+    <div class="dlg-body">
+        <span class="dlg-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+        </span>
+        <h3 id="doneTitle">Request submitted</h3>
+        <p>Book request submitted for <strong id="doneBook"></strong>.</p>
+        <p class="done-isbn" id="doneIsbnWrap" hidden>ISBN: <strong id="doneIsbn"></strong></p>
+        <div class="dlg-actions">
+            <a href="profile.html" class="dlg-btn primary">Back to profile</a>
+        </div>
+    </div>
+</dialog>
+
+<script>
+    const API = 'https://openlibrary.org/search.json';
+    const FIELDS = 'key,title,author_name,first_publish_year,cover_i,isbn';
+    const LIMIT = 12;
+
+    const form = document.getElementById('searchForm');
+    const input = document.getElementById('q');
+    const results = document.getElementById('results');
+    const statusEl = document.getElementById('status');
+    const emptyEl = document.getElementById('empty');
+    const moreBtn = document.getElementById('more');
+
+    let query = '';
+    let page = 1;
+    let controller = null;
+
+    // plain, fixed markup only (never API text), so innerHTML is safe here
+    const BOOK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/></svg>';
+
+    // a book can list the ISBNs of many editions: pick one, preferring the 13-digit kind
+    function pickIsbn(book) {
+        const list = book.isbn || [];
+        return list.find((i) => i.length === 13) || list[0] || null;
+    }
+
+    function skeletons(n) {
+        for (let i = 0; i < n; i++) {
+            const s = document.createElement('div');
+            s.className = 'book-card skeleton';
+            s.innerHTML = '<div class="book-cover"></div><div class="sk-line"></div><div class="sk-line short"></div>';
+            results.appendChild(s);
+        }
+    }
+
+    function clearSkeletons() {
+        results.querySelectorAll('.skeleton').forEach((s) => s.remove());
+    }
+
+   async function load(reset) {
+    if (controller) controller.abort();
+    const ctrl = new AbortController();
+    controller = ctrl;
+
+    if (reset) { page = 1; results.innerHTML = ''; }
+    emptyEl.hidden = true;
+    moreBtn.hidden = true;
+    statusEl.textContent = 'Searching…';
+    skeletons(reset ? LIMIT : 4);
+
+    // Open Library can be slow: give up after 20 seconds instead of loading forever
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, 20000);
+
+    try {
+        const url = `${API}?q=${encodeURIComponent(query)}&fields=${FIELDS}&limit=${LIMIT}&page=${page}`;
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        clearSkeletons();
+
+        if (data.docs.length === 0 && page === 1) {
+            statusEl.textContent = 'No books found. Try different words.';
+            return;
+        }
+
+        data.docs.forEach((book) => results.appendChild(card(book)));
+        statusEl.textContent = `${data.numFound.toLocaleString()} results`;
+        moreBtn.hidden = results.children.length >= data.numFound;
+    } catch (err) {
+        if (err.name === 'AbortError' && !timedOut) return;   // a newer search replaced this one
+        console.error('Open Library search failed:', err);    // shows the real reason in the Console
+        clearSkeletons();
+        statusEl.textContent = timedOut
+            ? 'The book search is taking too long. Please try again in a moment.'
+            : 'Could not reach the book search. Please try again.';
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+    function card(book) {
+        const author = (book.author_name || ['Unknown author']).slice(0, 2).join(', ');
+
+        const el = document.createElement('article');
+        el.className = 'book-card';
+
+        let cover;
+        if (book.cover_i) {
+            cover = document.createElement('img');
+            cover.className = 'book-cover';
+            cover.src = `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`;
+            cover.alt = '';
+            cover.loading = 'lazy';
+            cover.addEventListener('error', () => {
+                const ph = document.createElement('div');
+                ph.className = 'book-cover placeholder';
+                ph.innerHTML = BOOK_ICON;
+                cover.replaceWith(ph);
+            });
+        } else {
+            cover = document.createElement('div');
+            cover.className = 'book-cover placeholder';
+            cover.innerHTML = BOOK_ICON;
+        }
+
+        // textContent keeps the API's text from being read as HTML
+        const title = document.createElement('h3');
+        title.textContent = book.title;
+        title.title = book.title;
+
+        const by = document.createElement('p');
+        by.className = 'book-author';
+        by.textContent = author;
+        by.title = author;
+
+        const isbn = pickIsbn(book);
+        const isbnEl = document.createElement('p');
+        isbnEl.className = 'book-isbn';
+        isbnEl.textContent = isbn ? `ISBN ${isbn}` : 'ISBN not listed';
+
+        el.append(cover, title, by, isbnEl);
+
+        if (book.first_publish_year) {
+            const year = document.createElement('span');
+            year.className = 'book-year';
+            year.textContent = book.first_publish_year;
+            el.appendChild(year);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bk-borrow';
+        btn.textContent = 'Borrow';
+        btn.addEventListener('click', () => askBorrow(book, author, isbn));
+        el.appendChild(btn);
+
+        return el;
+    }
+
+    // ===== search form, topic chips, load more =====
+    // a pasted ISBN becomes a proper ISBN search; anything else is searched as typed
+    function runSearch(q) {
+        q = q.trim();
+        const digits = q.replace(/[-\s]/g, '');
+        query = /^(\d{9}[\dXx]|\d{13})$/.test(digits) ? `isbn:${digits}` : q;
+        if (query) load(true);
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runSearch(input.value);
+    });
+
+    document.querySelectorAll('.bk-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            input.value = chip.textContent;
+            runSearch(chip.dataset.q);
+        });
+    });
+
+    moreBtn.addEventListener('click', () => { page += 1; load(false); });
+
+    // lets the profile page link here with a search, e.g. books.html?q=physics
+    const startQ = new URLSearchParams(location.search).get('q');
+    if (startQ) { input.value = startQ; runSearch(startQ); }
+
+    // ===== borrow confirmation =====
+    const borrowDialog = document.getElementById('borrowDialog');
+    const doneDialog = document.getElementById('doneDialog');
+    let selected = null;
+
+    function askBorrow(book, author, isbn) {
+        selected = { olKey: book.key, title: book.title, author, isbn };
+        document.getElementById('borrowBook').textContent = book.title;
+        document.getElementById('borrowAuthor').textContent = author;
+        document.getElementById('borrowIsbn').textContent = isbn ? `ISBN ${isbn}` : 'ISBN not listed';
+        borrowDialog.showModal();
+    }
+
+    borrowDialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => borrowDialog.close()));
+    borrowDialog.addEventListener('click', (e) => { if (e.target === borrowDialog) borrowDialog.close(); });
+
+    doneDialog.addEventListener('click', (e) => { if (e.target === doneDialog) doneDialog.close(); });
+
+    document.getElementById('confirmBorrow').addEventListener('click', () => {
+        // TODO: send `selected` (olKey, title, author, isbn) to the database as a borrow request,
+        // and run the lines below once the server says it was saved
+        borrowDialog.close();
+        document.getElementById('doneBook').textContent = `\u201c${selected.title}\u201d`;
+        document.getElementById('doneIsbnWrap').hidden = !selected.isbn;
+        document.getElementById('doneIsbn').textContent = selected.isbn || '';
+        doneDialog.showModal();
+    });
+</script>
+
+</body>
+</html>

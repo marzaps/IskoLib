@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IskoLib | Borrowing Transactions</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <link rel="icon" href="images/iskolib-icon(1).svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-top">
+                <img src="images/iskolib_logo2.png" alt="IskoLib" class="sidebar-logo">
+                <p class="panel-title">ADMIN PANEL</p>
+            </div>
+
+            <nav class="side-nav" aria-label="Admin navigation">
+                <a href="admin-dashboard.html">
+                    <i class="ti ti-home" aria-hidden="true"></i><span>Dashboard</span>
+                </a>
+                <a href="admin-students.html">
+                    <i class="ti ti-users" aria-hidden="true"></i><span>Students</span>
+                </a>
+                <a href="admin-timein.html">
+                    <i class="ti ti-square-check" aria-hidden="true"></i><span>Time-in Logs</span>
+                </a>
+                <a href="admin-books.html">
+                    <i class="ti ti-books" aria-hidden="true"></i><span>Books</span>
+                </a>
+                <a href="admin-borrowing.html" class="active">
+                    <i class="ti ti-heart-handshake" aria-hidden="true"></i><span>Borrowing Transactions</span>
+                </a>
+                <a href="admin-contact.html">
+                    <i class="ti ti-message-circle" aria-hidden="true"></i><span>Contact & Suggestions</span>
+                </a>
+            </nav>
+
+            <nav class="side-nav side-bottom" aria-label="Account">
+                <a href="admin-settings.html">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
+                </a>
+                <a href="login.html">
+                    <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
+                </a>
+            </nav>
+
+        </aside>
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle">
+            <i class="ti ti-chevron-left"></i>
+        </button>
+
+        <main class="main">
+
+            <header class="page-head">
+                <h1>BORROWING TRANSACTIONS</h1>
+                <p class="subtitle">Track borrowed books, due dates and returns.</p>
+            </header>
+
+            <div class="table-wrap">
+
+                <div class="table-tab">
+                    <div class="table-top">
+
+                        <button type="button" class="filter-btn on" id="allBtn">All</button>
+
+                        <div class="filter-wrap">
+                            <button type="button" class="filter-btn" id="filterBtn"
+                                    aria-expanded="false" aria-controls="filterMenu">
+                                <i class="ti ti-filter" aria-hidden="true"></i>
+                                <span id="filterLabel">Filter</span>
+                            </button>
+
+                            <div class="filter-menu" id="filterMenu" hidden>
+                                <p class="menu-label">SORT BY</p>
+                                <label><input type="radio" name="sort" value="borrowed-desc"> Date Borrowed (Newest to Oldest)</label>
+                                <label><input type="radio" name="sort" value="due-desc"> Due Date (Newest to Oldest)</label>
+
+                                <p class="menu-label">STATUS</p>
+                                <label><input type="radio" name="status" value="borrowed"> Borrowed</label>
+                                <label><input type="radio" name="status" value="overdue"> Overdue</label>
+                                <label><input type="radio" name="status" value="returned"> Returned</label>
+
+                                <div class="menu-actions">
+                                    <button type="button" id="clearBtn">Clear</button>
+                                    <button type="button" id="applyBtn">Apply</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="search-box">
+                            <i class="ti ti-search" aria-hidden="true"></i>
+                            <input type="text" id="searchInput"
+                                   placeholder="Search by Name or Library ID"
+                                   aria-label="Search borrowing transactions">
+                            <button type="button" class="search-clear" id="searchClear"
+                                    aria-label="Clear search" hidden>
+                                <i class="ti ti-x" aria-hidden="true"></i>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="table-frame">
+                    <div class="table-panel">
+
+                        <div class="t-grid cols-borrow t-head">
+                            <span class="pill">Name</span>
+                            <span class="pill">Library ID</span>
+                            <span class="pill">Book</span>
+                            <span class="pill">ISBN</span>
+                            <span class="pill">Date Borrowed</span>
+                            <span class="pill">Due Date</span>
+                            <span class="pill">Status</span>
+                        </div>
+
+                        <div id="borrowRows"></div>
+
+                        <p class="empty-row" id="emptyRow" hidden>No transactions found.</p>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-sidebar.js"></script>
+
+    <script>
+    (function () {
+        const rowsBox     = document.getElementById("borrowRows");
+        const emptyRow    = document.getElementById("emptyRow");
+        const searchInput = document.getElementById("searchInput");
+        const searchClear = document.getElementById("searchClear");
+        const filterBtn   = document.getElementById("filterBtn");
+        const filterMenu  = document.getElementById("filterMenu");
+
+        function fmtDate(value) {
+            if (!value) return "-";
+            return new Date(value).toLocaleDateString([], {
+                month: "short", day: "numeric", year: "numeric"
+            });
+        }
+
+        function selected(name) {
+            const el = document.querySelector('input[name="' + name + '"]:checked');
+            return el ? el.value : "";
+        }
+
+        function getVisibleBorrowings() {
+            const q = searchInput.value.trim().toLowerCase();
+            const status = selected("status");
+            const sort = selected("sort");
+
+            let list = getBorrowings().filter(b =>
+                !q ||
+                (b.name || "").toLowerCase().includes(q) ||
+                String(b.libraryId || "").toLowerCase().includes(q)
+            );
+
+            if (status) {
+                list = list.filter(b => getBorrowStatus(b) === status);
+            }
+
+            if (sort === "borrowed-desc") {
+                list.sort((a, b) => admTime(b.dateBorrowed) - admTime(a.dateBorrowed));
+            } else if (sort === "due-desc") {
+                list.sort((a, b) => admTime(b.dueDate) - admTime(a.dueDate));
+            }
+            return list;
+        }
+
+        function makeCell(text) {
+            const cell = document.createElement("span");
+            cell.className = "t-cell";
+            cell.textContent = text || "-";
+            return cell;
+        }
+
+        function render() {
+            const list = getVisibleBorrowings();
+            rowsBox.innerHTML = "";
+            emptyRow.hidden = list.length > 0;
+
+            list.forEach(b => {
+                const row = document.createElement("div");
+                row.className = "t-grid cols-borrow t-row";
+
+                row.appendChild(makeCell(b.name));
+                row.appendChild(makeCell(b.libraryId));
+                row.appendChild(makeCell(b.book));
+                row.appendChild(makeCell(b.isbn));
+                row.appendChild(makeCell(fmtDate(b.dateBorrowed)));
+                row.appendChild(makeCell(fmtDate(b.dueDate)));
+
+                const status = getBorrowStatus(b);
+                const statusCell = document.createElement("span");
+                statusCell.className = "t-cell";
+
+                const pill = document.createElement("span");
+                pill.className = "status " + status;
+                pill.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+
+                statusCell.appendChild(pill);
+                row.appendChild(statusCell);
+
+                rowsBox.appendChild(row);         
+            });                                   
+
+            searchClear.hidden = searchInput.value === "";
+        }
+
+        function resetMenu() {
+            filterMenu.querySelectorAll("input").forEach(i => i.checked = false);
+        }
+
+        filterBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            filterMenu.hidden = !filterMenu.hidden;
+            filterBtn.setAttribute("aria-expanded", String(!filterMenu.hidden));
+        });
+
+        document.addEventListener("click", e => {
+            if (!filterMenu.contains(e.target) && e.target !== filterBtn) {
+                filterMenu.hidden = true;
+                filterBtn.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        document.getElementById("applyBtn").addEventListener("click", () => {
+            render();
+            filterMenu.hidden = true;
+        });
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+            resetMenu();
+            render();
+        });
+
+        document.getElementById("allBtn").addEventListener("click", () => {
+            resetMenu();
+            searchInput.value = "";
+            render();
+        });
+
+        searchInput.addEventListener("input", render);
+
+        searchClear.addEventListener("click", () => {
+            searchInput.value = "";
+            render();
+        });
+
+        render();
+    })();
+</script>
+
+</body>
+</html>
