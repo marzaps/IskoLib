@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace IskoLib.Models;
 
@@ -21,6 +22,8 @@ public class Borrowing
     [Required, MaxLength(200)]
     public string BookTitle { get; set; } = string.Empty;
 
+    [MaxLength(120)]
+    public string? Author { get; set; }
     // All dates stored in UTC
     public DateTime BorrowedAt { get; set; } = DateTime.UtcNow;
     public DateTime DueAt { get; set; }
@@ -28,14 +31,9 @@ public class Borrowing
     // null = not yet returned
     public DateTime? ReturnedAt { get; set; }
 
-    // Worked out from the dates above. It is not saved in the database.
-    public string Status
-    {
-        get
-        {
-            if (ReturnedAt != null) return "Returned";
-            if (DueAt.Date < DateTime.UtcNow.Date) return "Overdue";
-            return "Borrowed";
-        }
-    }
+    // "Returned", "Overdue" or "Borrowed" (not stored in the database)
+    [NotMapped]
+    public string Status =>
+        ReturnedAt != null ? "Returned" :
+        DueAt < DateTime.UtcNow ? "Overdue" : "Borrowed";
 }
