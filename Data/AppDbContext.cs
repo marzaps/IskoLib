@@ -7,17 +7,22 @@ namespace IskoLib.Data;
 public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {}
-    
+
     public DbSet<LibraryVisit> LibraryVisits => Set<LibraryVisit>();
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Borrowing> Borrowings => Set<Borrowing>();
+    public DbSet<LibrarySettings> LibrarySettings => Set<LibrarySettings>();
+    public DbSet<CheckInPurpose> CheckInPurposes => Set<CheckInPurpose>();
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder); // required for Identity tables
 
+        // Student IDs must be unique, but a new sign-up has an empty one until they register
         builder.Entity<ApplicationUser>()
             .HasIndex(u => u.StudentNumber)
+            .HasFilter("\"StudentNumber\" <> ''")
             .IsUnique();
 
         builder.Entity<ApplicationUser>()
@@ -46,5 +51,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
             .WithMany()
             .HasForeignKey(b => b.BookId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Messages that already exist start as "New"
+        builder.Entity<ContactMessage>()
+            .Property(m => m.Status)
+            .HasDefaultValue("New");
     }
 }

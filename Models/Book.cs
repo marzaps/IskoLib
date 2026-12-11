@@ -15,6 +15,9 @@ public class Book
     [Required, MaxLength(20)]
     public string Isbn { get; set; } = string.Empty;
 
+    [Required, MaxLength(50)]
+    public string Category { get; set; } = string.Empty;
+
     [Range(0, 10000)]
     public int TotalCopies { get; set; } = 1;
 
