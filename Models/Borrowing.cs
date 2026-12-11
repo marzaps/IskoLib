@@ -17,7 +17,7 @@ public class Borrowing
 
     // Copied at borrow time so manual entries and later book edits still show correctly
     [Required, MaxLength(20)]
-    public string Isbn { get; set; } = string.Empty;
+    public string? Isbn { get; set; } = string.Empty;
 
     [Required, MaxLength(200)]
     public string BookTitle { get; set; } = string.Empty;
