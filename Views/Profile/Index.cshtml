@@ -1,5 +1,5 @@
 @using IskoLib.Models.ViewModels
-@model ProfileViewModel
+@model IskoLib.Models.ViewModels.ProfileViewModel
 @{
     ViewData["Title"] = "My Profile - IskoLib";
     Layout = null;
@@ -68,30 +68,25 @@
         <!-- TOP ROW: ACCOUNT DETAILS + ACTION CARD -->
         <section class="pr-section pr-top">
 
-            <div class="pr-card">
-                <div class="pr-id">
-                    <div class="pr-avatar" data-field="initials">@Model.Initials</div>
-                    <div>
-                        <strong class="pr-name" data-field="fullName">@Model.FullName</strong>
-                        <span class="pr-idpill">Library ID: <span data-field="libraryId">@Model.LibraryId</span></span>
-                    </div>
-                </div>
-
-                <div class="pr-fields">
-                    <div class="pr-field"><span>Student Number</span><strong data-field="studentNumber">@Model.StudentNumber</strong></div>
-                    <div class="pr-field"><span>Year &amp; Section</span><strong data-field="yearSection">@Model.YearLevel</strong></div>
-                    <div class="pr-field"><span>College</span><strong data-field="college">@Model.College</strong></div>
-                    <div class="pr-field"><span>Program</span><strong data-field="program">@Model.Program</strong></div>
-                    <div class="pr-field wide"><span>Email Address</span><strong data-field="email">@Model.Email</strong></div>
+        <div class="pr-card">
+            <div class="pr-id">
+                <div class="pr-avatar" data-field="initials">@Model.Initials</div>
+                <div>
+                    <strong class="pr-name" data-field="fullName">@Model.FullName</strong>
+                    <span class="pr-idpill">Library ID: <span data-field="libraryId">@Model.LibraryId</span></span>
                 </div>
             </div>
 
-            <!-- ACTION CARD -->
-            <div class="pr-timein">
-                <span class="pr-tag" id="actionTag">Library Visit</span>
-                <p class="pr-now" data-field="now">[Date] · [Live time]</p>
-                <p class="pr-msg" id="actionMsg" hidden></p>
+            <div class="pr-fields">
+                <div class="pr-field"><span>Student Number</span><strong data-field="studentNumber">@Model.StudentNumber</strong></div>
+                <div class="pr-field"><span>Year &amp; Section</span><strong data-field="yearSection">@Model.YearLevel</strong></div>
+                <div class="pr-field"><span>College</span><strong data-field="college">@Model.College</strong></div>
+                <div class="pr-field"><span>Program</span><strong data-field="program">@Model.Program</strong></div>
+                <div class="pr-field wide"><span>Email Address</span><strong data-field="email">@Model.Email</strong></div>
+            </div>
+        </div>
 
+            <!-- ACTION CARD -->
                 <div class="pr-view" id="view-home" data-tag="Library Visit">
                     <p class="pr-prompt">What would you like to do?</p>
                     <div class="pr-choices">
@@ -204,74 +199,53 @@
             <span class="pill">Library Activity Overview</span>
 
             <div class="pr-stats">
-                <div class="pr-stat">
-                    <strong data-field="totalVisits">@Model.TotalVisits.ToString("D2")</strong>
-                    <span>Total visits</span>
-                </div>
-                <div class="pr-stat">
-                    <strong data-field="visitsThisMonth">@Model.VisitsThisMonth.ToString("D2")</strong>
-                    <span>Visits this month</span>
-                </div>
-                <div class="pr-stat">
-                    <strong data-field="totalBorrowed">@Model.TotalBorrowed.ToString("D2")</strong>
-                    <span>Total books borrowed</span>
-                </div>
-                <div class="pr-stat">
-                    <strong data-field="currentlyBorrowed">@Model.CurrentlyBorrowed.ToString("D2")</strong>
-                    <span>Currently borrowed books</span>
-                </div>
+                <div class="pr-stat"><strong data-field="totalVisits">@Model.TotalVisits.ToString("D2")</strong><span>Total visits</span></div>
+                <div class="pr-stat"><strong data-field="visitsThisMonth">@Model.VisitsThisMonth.ToString("D2")</strong><span>Visits this month</span></div>
+                <div class="pr-stat"><strong data-field="totalBorrowed">@Model.TotalBorrowed.ToString("D2")</strong><span>Total books borrowed</span></div>
+                <div class="pr-stat"><strong data-field="currentlyBorrowed">@Model.CurrentlyBorrowed.ToString("D2")</strong><span>Currently borrowed books</span></div>
             </div>
         </section>
 
         <!-- BORROWED BOOKS -->
         <section class="pr-section pr-block">
             <span class="pill">Borrowed Books</span>
-
-            <div class="pr-panel pr-books">
-                @if (!Model.Loans.Any())
-                {
-                    <p style="padding: 1rem; opacity: 0.75; margin: 0;">No borrowed books yet.</p>
-                }
-                else
-                {
-                    @foreach (var loan in Model.Loans)
+            
+                <div class="pr-panel pr-books">
+                    @if (!Model.Loans.Any())
                     {
-                        var chipClass = loan.Status switch
+                        <p style="padding: 1rem; opacity: 0.75;">No borrowed books yet.</p>
+                    }
+                    else
+                    {
+                        @foreach (var loan in Model.Loans)
                         {
-                            "Overdue" => "pr-chip-overdue",
-                            "Returned" => "pr-chip-returned",
-                            _ => "pr-chip-borrowed"
-                        };
-
-                        var borrowedPh = ProfileViewModel.ToLocal(loan.BorrowedAt).ToString("MMM dd, yyyy");
-                        var duePh = ProfileViewModel.ToLocal(loan.DueAt).ToString("MMM dd, yyyy");
-
-                        <article class="pr-book">
-                            <div class="pr-book-info">
-                                <div class="pr-book-head">
-                                    <strong>@loan.BookTitle</strong>
-                                    @if (!string.IsNullOrWhiteSpace(loan.Isbn))
+                            var chipClass = loan.Status == "Overdue" ? "pr-chip-overdue"
+                                        : loan.Status == "Returned" ? "pr-chip-returned"
+                                        : "pr-chip-borrowed";
+                            <article class="pr-book">
+                                <div class="pr-book-info">
+                                    <div class="pr-book-head">
+                                        <strong>@loan.BookTitle</strong>
+                                        @if (!string.IsNullOrWhiteSpace(loan.Isbn))
+                                        {
+                                            <span class="pr-book-isbn">ISBN: @loan.Isbn</span>
+                                        }
+                                    </div>
+                                    @if (loan.ReturnedAt != null)
                                     {
-                                        <span class="pr-book-isbn">ISBN: @loan.Isbn</span>
+                                        <span>Borrowed: @ProfileViewModel.ToLocal(loan.BorrowedAt).ToString("MMM dd, yyyy") &nbsp;•&nbsp; Returned: @ProfileViewModel.ToLocal(loan.ReturnedAt.Value).ToString("MMM dd, yyyy")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Borrowed: @ProfileViewModel.ToLocal(loan.BorrowedAt).ToString("MMM dd, yyyy") &nbsp;•&nbsp; Due for return: @ProfileViewModel.ToLocal(loan.DueAt).ToString("MMM dd, yyyy")</span>
                                     }
                                 </div>
-
-                                @if (loan.ReturnedAt.HasValue)
-                                {
-                                    var returnedPh = ProfileViewModel.ToLocal(loan.ReturnedAt.Value).ToString("MMM dd, yyyy");
-                                    <span>Borrowed: @borrowedPh &nbsp;•&nbsp; Returned: @returnedPh</span>
-                                }
-                                else
-                                {
-                                    <span>Borrowed: @borrowedPh &nbsp;•&nbsp; Due for return: @duePh</span>
-                                }
-                            </div>
-                            <span class="pr-chip @chipClass">@loan.Status</span>
-                        </article>
+                                <span class="pr-chip @chipClass">@loan.Status</span>
+                            </article>
+                        }
                     }
-                }
-            </div>
-        </section>  
+                </div>
+        </section>
 
         <!-- LIBRARY VISIT HISTORY -->
         <section class="pr-section pr-block">
@@ -592,7 +566,7 @@
             const picked = timeInForm.querySelector('input[name="purpose"]:checked');
 
             proceed.disabled = !picked;
-            otherWrap.hidden = !(picked && picked.value === 'Other');
+            otherWrap.hidden = !(picked && picked.value === 'Other/s');
             otherInput.required = !otherWrap.hidden;
         });
 
