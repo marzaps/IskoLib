@@ -22,6 +22,7 @@ public class AccountController : Controller
         _signInManager = signInManager;
     }
 
+
     // Central lookup of PUP Manila Colleges to their respective Programs
     private static readonly Dictionary<string, List<string>> PupCollegesAndPrograms = new()
     {
