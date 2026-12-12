@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.ComponentModel.DataAnnotations;
 
@@ -23,7 +24,7 @@ public class RegisterViewModel
     [Required]
     public string Program { get; set; } = string.Empty;
 
-    [Required]
+    [Required, MaxLength(20)]
     [Display(Name = "Year & Section")]
     public string YearLevel { get; set; } = string.Empty;
 
