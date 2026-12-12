@@ -1,4 +1,4 @@
-
+@model List<IskoLib.Models.Book>
 @{
     ViewData["Title"] = "Browse Books - IskoLib";
     Layout = null;
@@ -21,6 +21,7 @@
 </head>
 
 <body class="page-browse" data-page="browse">
+    @Html.AntiForgeryToken()
 
 <main class="books-main">
 
@@ -71,8 +72,8 @@
 
         <p class="bk-status" id="status" role="status" aria-live="polite"></p>
 
-        <!-- Shown before the first search -->
-        <div class="bk-empty" id="empty">
+        <!-- Shown only if the local catalog is empty AND no search has been run -->
+        <div class="bk-empty" id="empty" @(Model != null && Model.Any() ? "hidden" : "")>
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>
                 <path d="M12 6v13"/>
@@ -81,7 +82,32 @@
             <p>Type a title or author above, or tap a topic to start browsing.</p>
         </div>
 
-        <div class="bk-grid" id="results"></div>
+        <div class="bk-grid" id="results">
+            @if (Model != null)
+            {
+                @foreach (var book in Model)
+                {
+                    <article class="book-card">
+                        <div class="book-cover placeholder">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/>
+                                <path d="M12 6v13"/>
+                            </svg>
+                        </div>
+                        <h3 title="@book.Title">@book.Title</h3>
+                        <p class="book-author" title="@book.Author">@book.Author</p>
+                        <p class="book-isbn">@(!string.IsNullOrWhiteSpace(book.Isbn) ? $"ISBN {book.Isbn}" : "ISBN not listed")</p>
+                        <span class="book-year">@book.AvailableCopies / @book.TotalCopies available</span>
+                        <button type="button"
+                                class="bk-borrow"
+                                @(book.AvailableCopies <= 0 ? "disabled" : "")
+                                onclick="askBorrow({ key: '', title: @System.Text.Json.JsonSerializer.Serialize(book.Title) }, @System.Text.Json.JsonSerializer.Serialize(book.Author), @System.Text.Json.JsonSerializer.Serialize(book.Isbn))">
+                            @(book.AvailableCopies > 0 ? "Borrow" : "Unavailable")
+                        </button>
+                    </article>
+                }
+            }
+        </div>
 
         <button type="button" class="btn btn-primary" id="more" hidden>
             Load more
@@ -102,7 +128,7 @@
 <script src="@Url.Content("~/student/js/layout.js")"></script>
 
 <!-- BORROW CONFIRMATION -->
-<dialog class="dlg dlg-small" id="borrowDialog" aria-labelledby="borrowTitle">
+<dialog class="dlg dlg-small" id="borrowDialog" aria-labelledb="borrowTitle">
 
     <div class="dlg-body">
 
@@ -467,37 +493,51 @@
 
     });
 
-    document.getElementById('confirmBorrow').addEventListener('click', () => {
+    document.getElementById('confirmBorrow').addEventListener('click', async () => {
+        if (!selected) return;
 
-        /*
-            BACKEND TODO:
+        const confirmBtn = document.getElementById('confirmBorrow');
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Saving...';
 
-            Send the selected book information to the server:
-            selected.olKey
-            selected.title
-            selected.author
-            selected.isbn
+        try {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
 
-            Only show the success dialog after the server
-            confirms that the borrow request was saved.
-        */
+            const res = await fetch('/Books/Borrow', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    olKey: selected.olKey,
+                    title: selected.title,
+                    author: selected.author,
+                    isbn: selected.isbn
+                })
+            });
 
-        if (!selected) {
-            return;
+            const data = await res.json();
+
+            if (!res.ok) {
+                alert(data.message || 'Could not borrow this book.');
+                return;
+            }
+
+            borrowDialog.close();
+
+            document.getElementById('doneBook').textContent = `“${selected.title}”`;
+            document.getElementById('doneIsbnWrap').hidden = !selected.isbn;
+            document.getElementById('doneIsbn').textContent = selected.isbn || '';
+
+            doneDialog.showModal();
+        } catch (err) {
+            console.error('Borrow request failed:', err);
+            alert('Network error while borrowing the book. Please try again.');
+        } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Yes, borrow';
         }
-
-        borrowDialog.close();
-
-        document.getElementById('doneBook').textContent =
-            `“${selected.title}”`;
-
-        document.getElementById('doneIsbnWrap').hidden =
-            !selected.isbn;
-
-        document.getElementById('doneIsbn').textContent =
-            selected.isbn || '';
-
-        doneDialog.showModal();
     });
 
 </script>

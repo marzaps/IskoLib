@@ -176,7 +176,8 @@
                 </div>
 
                 <!-- MANUAL BOOK ENTRY -->
-                <form class="pr-view" id="manualForm" data-tag="Enter Book" action="#" method="post" hidden>
+                <form class="pr-view" id="manualForm" data-tag="Enter Book" action="/Books/BorrowManual" method="post" hidden>
+                    @Html.AntiForgeryToken()
                     <button type="button" class="pr-back" data-go="borrow">&larr; Back</button>
 
                     <label class="pr-other">
@@ -608,14 +609,12 @@
 
         // ===== MANUAL BOOK ENTRY =====
         const manualForm = document.getElementById('manualForm');
-
         manualForm.addEventListener('submit', (e) => {
             e.preventDefault();
 
-            // TODO: Connect book request submission to the backend.
+            // TODO: Connect manual book entry to the backend.
             manualForm.reset();
-
-            finished('Book request submitted.');
+            finished('Book entry submitted.');
         });
 
         // ===== LIVE DATE AND TIME =====
