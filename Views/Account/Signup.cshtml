@@ -13,8 +13,8 @@ Layout = null;
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <link rel="icon" href="@Url.Content("~/student/images/iskolib-icon.svg")" type="image/svg+xml">
-<link rel="stylesheet" href="@Url.Content("~/student/css/base.css")">
-<link rel="stylesheet" href="@Url.Content("~/student/css/style.css")">
+<link rel="stylesheet" href="@Url.Content("~/student/css/base.css")" asp-append-version="true">
+<link rel="stylesheet" href="@Url.Content("~/student/css/style.css")" asp-append-version="true">
 ```
 
 \</head>
@@ -29,12 +29,14 @@ Layout = null;
     <section class="welcome-panel">
         <p class="panel-label">NEW ACCOUNT PORTAL</p>
 
-        <h1>
-            <span class="join-text">Join</span><br>
+        <h1 style="display: flex; flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 6px; margin: 0 0 28px 0; line-height: 1.05; max-width: 100%;">
+            <span class="join-text" style="position: static; font-size: clamp(36px, 3.6vw, 56px); margin: 0; white-space: nowrap;">Join</span>
 
-            <span class="isko-textsignup">
-                <img src="@Url.Content("~/student/images/iskolib-letters.png")" alt="IskoLib Logo">
-                <span class="now-text">now!</span>
+            <span class="isko-textsignup" style="position: static; display: inline-flex; align-items: center; gap: 4px; margin: 0;">
+                <img src="@Url.Content("~/student/images/iskolib-letters.png")"
+                    alt="IskoLib Logo"
+                    style="position: static; width: clamp(145px, 14.5vw, 225px); height: auto; margin: 0 -8px; object-fit: contain; display: block;">
+                <span class="now-text" style="position: static; font-size: clamp(36px, 3.6vw, 56px); margin: 0; white-space: nowrap;">now!</span>
             </span>
         </h1>
 
