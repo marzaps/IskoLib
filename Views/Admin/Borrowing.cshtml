@@ -97,29 +97,31 @@
             const el = document.querySelector('input[name="' + name + '"]:checked');
             return el ? el.value : "";
         }
+       
+    async function getVisibleBorrowings() {
+        const q = searchInput.value.trim().toLowerCase();
+        const status = selected("status");
+        const sort = selected("sort");
 
-        function getVisibleBorrowings() {
-            const q = searchInput.value.trim().toLowerCase();
-            const status = selected("status");
-            const sort = selected("sort");
+        let list = (await getBorrowings()).filter(b =>
+            !q ||
+            (b.name || "").toLowerCase().includes(q) ||
+            String(b.libraryId || "").toLowerCase().includes(q)
+        );
 
-            let list = getBorrowings().filter(b =>
-                !q ||
-                (b.name || "").toLowerCase().includes(q) ||
-                String(b.libraryId || "").toLowerCase().includes(q)
-            );
-
-            if (status) {
-                list = list.filter(b => getBorrowStatus(b) === status);
-            }
-
-            if (sort === "borrowed-desc") {
-                list.sort((a, b) => admTime(b.dateBorrowed) - admTime(a.dateBorrowed));
-            } else if (sort === "due-desc") {
-                list.sort((a, b) => admTime(b.dueDate) - admTime(a.dueDate));
-            }
-            return list;
+        if (status) {
+            list = list.filter(b => getBorrowStatus(b) === status);
         }
+
+        if (sort === "borrowed-desc") {
+            list.sort((a, b) => admTime(b.dateBorrowed) - admTime(a.dateBorrowed));
+        } else if (sort === "due-desc") {
+            list.sort((a, b) => admTime(b.dueDate) - admTime(a.dueDate));
+        }
+
+        return list;
+    }
+
 
         function makeCell(text) {
             const cell = document.createElement("span");
@@ -128,37 +130,45 @@
             return cell;
         }
 
-        function render() {
-            const list = getVisibleBorrowings();
-            rowsBox.innerHTML = "";
-            emptyRow.hidden = list.length > 0;
+        async function render() {
+            try {
+                const list = await getVisibleBorrowings();
 
-            list.forEach(b => {
-                const row = document.createElement("div");
-                row.className = "t-grid cols-borrow t-row";
+                rowsBox.innerHTML = "";
+                emptyRow.hidden = list.length > 0;
 
-                row.appendChild(makeCell(b.name));
-                row.appendChild(makeCell(b.libraryId));
-                row.appendChild(makeCell(b.book));
-                row.appendChild(makeCell(b.isbn));
-                row.appendChild(makeCell(fmtDate(b.dateBorrowed)));
-                row.appendChild(makeCell(fmtDate(b.dueDate)));
+                list.forEach(b => {
+                    const row = document.createElement("div");
+                    row.className = "t-grid cols-borrow t-row";
 
-                const status = getBorrowStatus(b);
-                const statusCell = document.createElement("span");
-                statusCell.className = "t-cell";
+                    row.appendChild(makeCell(b.name));
+                    row.appendChild(makeCell(b.libraryId));
+                    row.appendChild(makeCell(b.book));
+                    row.appendChild(makeCell(b.isbn));
+                    row.appendChild(makeCell(fmtDate(b.dateBorrowed)));
+                    row.appendChild(makeCell(fmtDate(b.dueDate)));
 
-                const pill = document.createElement("span");
-                pill.className = "status " + status;
-                pill.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                    const status = getBorrowStatus(b);
+                    const statusCell = document.createElement("span");
+                    statusCell.className = "t-cell";
 
-                statusCell.appendChild(pill);
-                row.appendChild(statusCell);
+                    const pill = document.createElement("span");
+                    pill.className = "status " + status;
+                    pill.textContent = status.charAt(0).toUpperCase() + status.slice(1);
 
-                rowsBox.appendChild(row);
-            });
+                    statusCell.appendChild(pill);
+                    row.appendChild(statusCell);
 
-            searchClear.hidden = searchInput.value === "";
+                    rowsBox.appendChild(row);
+                });
+
+                searchClear.hidden = searchInput.value === "";
+            } catch (error) {
+                console.error("Error loading borrowing records:", error);
+                rowsBox.innerHTML = "";
+                emptyRow.hidden = false;
+                emptyRow.textContent = "Unable to load borrowing records. Please refresh the page.";
+            }
         }
 
         function resetMenu() {

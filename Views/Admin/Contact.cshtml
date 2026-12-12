@@ -110,6 +110,24 @@
         const DEFAULT_FILTERS = { type: "", status: "", sort: "newest" };
         let filters = Object.assign({}, DEFAULT_FILTERS);
 
+        async function loadMessages() {
+            try {
+                const response = await fetch("/api/messages");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load messages.");
+                }
+
+                messages = await response.json();
+
+                updateCounts();
+                render();
+
+            } catch (error) {
+                console.error("Error loading messages:", error);
+            }
+        }
+
         function formatDate(iso) {
             const d = new Date(iso);
             if (isNaN(d)) return "";
@@ -271,8 +289,7 @@
 
         /* ---------- Start ---------- */
 
-        updateCounts();
-        render();
+        loadMessages();
     })();
     </script>
 }

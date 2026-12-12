@@ -50,6 +50,9 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+// Map API controllers such as /api/students and /api/books
+app.MapControllers();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

@@ -89,6 +89,17 @@ function getStudents() {
     return admRead(STORAGE_KEYS.students);
 }
 
+// New API function
+async function fetchStudentsFromApi() {
+    const response = await fetch("/api/students");
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch students.");
+    }
+
+    return await response.json();
+}
+
 function saveStudents(list) {
     admWrite(STORAGE_KEYS.students, list);
 }
@@ -157,8 +168,14 @@ function saveBooks(list) {
 }
 
 /* Borrowing Transactions */
-function getBorrowings() {
-    return admRead(STORAGE_KEYS.borrowings);
+async function getBorrowings() {
+    const response = await fetch("/api/borrowings");
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch borrowing records.");
+    }
+
+    return await response.json();
 }
 
 function saveBorrowings(list) {

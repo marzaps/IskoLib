@@ -16,6 +16,42 @@ public class BorrowingController : Controller
         _db = db;
     }
 
+
+    [HttpGet("/api/borrowings")]
+    
+    public async Task<IActionResult> GetBorrowings()
+{
+    var borrowings = await _db.Borrowings
+        .Include(b => b.User)
+        .Include(b => b.Book)
+        .OrderByDescending(b => b.BorrowedAt)
+        .Select(b => new
+        {
+            id = b.Id,
+            libraryId = b.User != null ? b.User.LibraryId : "",
+            name = b.User != null ? b.User.FullName : "",
+            book = b.BookTitle,
+            isbn = b.Isbn,
+            dateBorrowed = b.BorrowedAt,
+            dueDate = b.DueAt,
+            returnedDate = b.ReturnedAt,
+            status = b.Status.ToLower()
+        })
+        .ToListAsync();
+
+    Console.WriteLine("Borrowing records found: " + borrowings.Count);
+
+    foreach (var borrowing in borrowings)
+    {
+        Console.WriteLine(
+            $"ID: {borrowing.id}, Student: {borrowing.name}, Book: {borrowing.book}, Status: {borrowing.status}"
+        );
+    }
+
+    return Ok(borrowings);
+}
+
+
     // GET: /Borrowing
     public async Task<IActionResult> Index(string? search, string? status, string? sort)
     {
