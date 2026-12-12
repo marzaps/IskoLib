@@ -157,7 +157,7 @@ public class AccountController : Controller
 
         if (result.Succeeded)
         {
-            return RedirectToAction("Profile");
+            return RedirectToAction("Index", "Profile");
         }
 
         foreach (var error in result.Errors)
@@ -347,7 +347,7 @@ public class AccountController : Controller
             // Students who already have a Library ID go to their Profile
             if (user != null && !string.IsNullOrEmpty(user.StudentNumber))
             {
-                return RedirectToAction("Profile");
+                return RedirectToAction("Index", "Profile");
             }
 
             // Others still need to finish the Registration form

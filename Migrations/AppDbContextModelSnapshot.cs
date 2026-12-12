@@ -162,6 +162,10 @@ namespace IskoLib.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Author")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("BookId")
                         .HasColumnType("INTEGER");
 
