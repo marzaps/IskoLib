@@ -250,7 +250,6 @@
         <!-- LIBRARY VISIT HISTORY -->
         <section class="pr-section pr-block">
             <span class="pill">Library Visit History</span>
-
             <div class="pr-panel">
                 <div class="pr-table-wrap">
                     <table class="pr-table">
@@ -261,29 +260,30 @@
                                 <th>Purpose</th>
                             </tr>
                         </thead>
-                            <tbody>
-                                @if (!Model.Visits.Any())
+                        <tbody>
+                            @if (!Model.Visits.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" style="text-align: center; opacity: 0.75;">No library visits recorded yet.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var visit in Model.Visits)
                                 {
-                                    <tr><td colspan="3" style="text-align:center; opacity:0.75;">No library visits recorded yet.</td></tr>
+                                    var localIn = ProfileViewModel.ToLocal(visit.TimeIn);
+                                    <tr>
+                                        <td>@localIn.ToString("MMM dd, yyyy")</td>
+                                        <td>@localIn.ToString("h:mm tt")</td>
+                                        <td>@visit.Purpose</td>
+                                    </tr>
                                 }
-                                else
-                                {
-                                    @foreach (var visit in Model.Visits)
-                                    {
-                                        var localIn = ProfileViewModel.ToLocal(visit.TimeIn);
-                                        <tr>
-                                            <td>@localIn.ToString("MMM dd, yyyy")</td>
-                                            <td>@localIn.ToString("hh:mm tt")</td>
-                                            <td>@visit.Purpose</td>
-                                        </tr>
-                                    }
-                                }
-                            </tbody>
+                            }
+                        </tbody>
                     </table>
                 </div>
             </div>
         </section>
-
     </main>
 
     <!-- FOOTER -->
@@ -569,6 +569,16 @@
             otherWrap.hidden = !(picked && picked.value === 'Other/s');
             otherInput.required = !otherWrap.hidden;
         });
+
+        // Show feedback toast from TempData ("Success" / "Error") after redirect
+        @if (TempData["Success"] != null)
+        {
+            <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"])));</text>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"])));</text>
+        }
 
         // ===== MANUAL BOOK ENTRY =====
         const manualForm = document.getElementById('manualForm');
