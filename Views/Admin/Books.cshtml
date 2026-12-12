@@ -88,6 +88,7 @@
         <h2 id="bookModalTitle">Add Book</h2>
 
         <form id="bookForm" novalidate>
+            @Html.AntiForgeryToken()
             <input type="hidden" id="bookId">
 
             <label for="bookTitle">Title</label>
@@ -128,23 +129,6 @@
     (function () {
         const CATEGORIES = ["Fiction", "Science", "History", "Programming", "Philippines", "Business", "Others"];
 
-        const BOOKS_KEY = "iskolib_books";
-
-        function loadBooks() {
-            if (typeof getBooks === "function") return getBooks();
-            try { return JSON.parse(localStorage.getItem(BOOKS_KEY) || "[]"); }
-            catch (e) { return []; }
-        }
-
-        function storeBooks(list) {
-            if (typeof saveBooks === "function") return saveBooks(list);
-            localStorage.setItem(BOOKS_KEY, JSON.stringify(list));
-        }
-
-        function newId() {
-            return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        }
-
         const rowsBox     = document.getElementById("bookRows");
         const emptyRow    = document.getElementById("emptyRow");
         const searchInput = document.getElementById("searchInput");
@@ -155,6 +139,8 @@
         const modal   = document.getElementById("bookModal");
         const form    = document.getElementById("bookForm");
         const errorEl = document.getElementById("bookError");
+        const saveBtn = document.getElementById("saveBookBtn");
+        const token   = form.querySelector('input[name="__RequestVerificationToken"]').value;
 
         const categoryBox    = document.getElementById("categoryOptions");
         const categorySelect = document.getElementById("bookCategory");
@@ -202,7 +188,7 @@
             const category = selected("category");
             const sort = selected("sort");
 
-            let list = loadBooks().filter(function (b) {
+            let list = books.filter(function (b) {
                 return !q ||
                     (b.title || "").toLowerCase().includes(q) ||
                     (b.author || "").toLowerCase().includes(q) ||
@@ -236,9 +222,24 @@
             return btn;
         }
 
+        let books = [];   // filled from the database when the page loads
+        let emptyMessage = "Loading...";
+
+        async function load() {
+            try {
+                books = await getBooks();
+                emptyMessage = "No books found.";
+            } catch (error) {
+                emptyMessage = "Could not load books. Please refresh the page.";
+                console.error(error);
+            }
+            render();
+        }
+
         function render() {
             const list = getVisibleBooks();
             rowsBox.innerHTML = "";
+            emptyRow.textContent = emptyMessage;
             emptyRow.hidden = list.length > 0;
 
             list.forEach(function (b) {
@@ -313,49 +314,47 @@
         document.getElementById("cancelBookBtn").addEventListener("click", closeModal);
         modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
 
-        form.addEventListener("submit", function (e) {
+        form.addEventListener("submit", async function (e) {
             e.preventDefault();
 
             const data = {
-                title:    document.getElementById("bookTitle").value.trim(),
-                author:   document.getElementById("bookAuthor").value.trim(),
-                isbn:     document.getElementById("bookIsbn").value.trim(),
-                copies:   Number(document.getElementById("bookCopies").value),
-                category: document.getElementById("bookCategory").value
+                title:       document.getElementById("bookTitle").value.trim(),
+                author:      document.getElementById("bookAuthor").value.trim(),
+                isbn:        document.getElementById("bookIsbn").value.trim(),
+                totalCopies: Number(document.getElementById("bookCopies").value),
+                category:    document.getElementById("bookCategory").value
             };
 
-            if (!data.title || !data.author || !data.isbn || !data.category || !(data.copies >= 1)) {
+            if (!data.title || !data.author || !data.isbn || !data.category ||
+                !Number.isInteger(data.totalCopies) || data.totalCopies < 1) {
                 errorEl.textContent = "Please fill in every field (copies must be at least 1).";
                 return;
             }
 
-            const id = document.getElementById("bookId").value;
-            const list = loadBooks();
-
-            if (id) {
-                const book = list.find(function (b) { return b.id === id; });
-                if (book) Object.assign(book, data);
-            } else {
-                if (list.some(function (b) { return b.isbn === data.isbn; })) {
-                    errorEl.textContent = "A book with this ISBN already exists.";
-                    return;
-                }
-                data.id = newId();
-                list.push(data);
+            saveBtn.disabled = true;   // prevents saving the same book twice
+            try {
+                await saveBook(data, document.getElementById("bookId").value, token);
+                closeModal();
+                await load();
+            } catch (error) {
+                errorEl.textContent = error.message;
+            } finally {
+                saveBtn.disabled = false;
             }
-
-            storeBooks(list);
-            closeModal();
-            render();
         });
 
-        function removeBook(book) {
+        async function removeBook(book) {
             if (!confirm('Delete "' + book.title + '"?')) return;
-            storeBooks(loadBooks().filter(function (b) { return b.id !== book.id; }));
-            render();
+            try {
+                await deleteBook(book.id, token);
+                await load();
+            } catch (error) {
+                alert(error.message);
+            }
         }
 
-        render();
+        render();   // shows the loading message
+        load();
     })();
     </script>
 }

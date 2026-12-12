@@ -2,12 +2,12 @@
    admin-data.js  |  IskoLib
    ==========================================================================
 
-   Students come from the database through GET /api/students
-   (StudentsApiController, Admin only). getStudents() and findStudent() are
-   asynchronous, so call them with `await`.
+   Students, time-in logs, borrowings and books come from the database through
+   the Admin-only API (/api/...). Those functions are asynchronous, so call
+   them with `await`.
 
-   Everything else below (time-in logs, purposes, books, borrowings, messages)
-   is still a TEMPORARY stand-in that uses the browser's localStorage.
+   Purposes and messages below are still a TEMPORARY stand-in that uses the
+   browser's localStorage.
 
    DATA SHAPES THE FRONTEND EXPECTS
 
@@ -25,10 +25,7 @@
    ========================================================================== */
 
 const STORAGE_KEYS = {
-    logs:       "iskolib_timein_logs",
-    borrowings: "iskolib_borrowings",
     purposes:   "iskolib_purposes",
-    books:      "iskolib_books",
     messages:   "iskolib_messages"
 };
 
@@ -56,11 +53,12 @@ function admId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
-/* Students (from the database, Admin only) */
-async function getStudents() {
-    const response = await fetch("/api/students", {
-        headers: { "Accept": "application/json" },
-        credentials: "same-origin"
+/* Sends a request to the Admin API and returns the JSON result */
+async function admFetch(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        credentials: "same-origin",
+        headers: { "Accept": "application/json", ...options.headers }
     });
 
     // Not logged in (or the login expired)
@@ -69,10 +67,21 @@ async function getStudents() {
     }
 
     if (!response.ok) {
-        throw new Error("Could not load students (HTTP " + response.status + ")");
+        const body = await response.json().catch(() => null);
+        const firstError = body && body.errors && Object.values(body.errors)[0];
+        throw new Error(
+            (body && body.message) ||
+            (firstError && firstError[0]) ||
+            "Request failed (HTTP " + response.status + ")"
+        );
     }
 
-    return response.json();
+    return response.status === 204 ? null : response.json();
+}
+
+/* Students */
+function getStudents() {
+    return admFetch("/api/students");
 }
 
 async function findStudent(libraryId) {
@@ -82,29 +91,7 @@ async function findStudent(libraryId) {
 
 /* Time-in Logs*/
 function getTimeInLogs() {
-    return admRead(STORAGE_KEYS.logs);
-}
-
-function saveTimeInLogs(list) {
-    admWrite(STORAGE_KEYS.logs, list);
-}
-
-async function addTimeIn(libraryId, purpose) {
-    const student = await findStudent(libraryId);
-    if (!student) return null;
-
-    const entry = {
-        id: admId(),
-        libraryId: student.libraryId,
-        name: student.name,
-        purpose: purpose,
-        timeIn: new Date().toISOString()
-    };
-
-    const list = getTimeInLogs();
-    list.push(entry);
-    saveTimeInLogs(list);
-    return entry;
+    return admFetch("/api/timein-logs");
 }
 
 function getPurposes() {
@@ -118,53 +105,28 @@ function savePurposes(list) {
 
 /* Books */
 function getBooks() {
-    return admRead(STORAGE_KEYS.books);
+    return admFetch("/api/books");
 }
 
-function saveBooks(list) {
-    admWrite(STORAGE_KEYS.books, list);
+// Adds a book, or updates it when an id is given. The token is the anti-forgery token.
+function saveBook(book, id, token) {
+    return admFetch(id ? "/api/books/" + id : "/api/books", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
+        body: JSON.stringify(book)
+    });
+}
+
+function deleteBook(id, token) {
+    return admFetch("/api/books/" + id, {
+        method: "DELETE",
+        headers: { "RequestVerificationToken": token }
+    });
 }
 
 /* Borrowing Transactions */
 function getBorrowings() {
-    return admRead(STORAGE_KEYS.borrowings);
-}
-
-function saveBorrowings(list) {
-    admWrite(STORAGE_KEYS.borrowings, list);
-}
-
-async function addBorrowing(libraryId, book, isbn, days) {
-    const student = await findStudent(libraryId);
-    if (!student) return null;
-
-    const due = new Date();
-    due.setDate(due.getDate() + (days || 7));
-
-    const entry = {
-        id: admId(),
-        libraryId: student.libraryId,
-        name: student.name,
-        book: book,
-        isbn: isbn || "",
-        dateBorrowed: new Date().toISOString(),
-        dueDate: due.toISOString(),
-        returnedDate: ""
-    };
-
-    const list = getBorrowings();
-    list.push(entry);
-    saveBorrowings(list);
-    return entry;
-}
-
-function returnBook(borrowId) {
-    const list = getBorrowings();
-    const entry = list.find(b => b.id === borrowId);
-    if (entry && !entry.returnedDate) {
-        entry.returnedDate = new Date().toISOString();
-        saveBorrowings(list);
-    }
+    return admFetch("/api/borrowings");
 }
 
 function getBorrowStatus(record) {
@@ -203,12 +165,9 @@ async function addMessage(libraryId, type, message) {
     return entry;
 }
 
-/* Dashboard Numbers
-   (the backend can compute these server-side and return them in one call) */
-function getDashboardStats() {
+/* Dashboard Numbers (worked out from the lists loaded from the API) */
+function getDashboardStats(logs = [], borrowings = []) {
     const today = new Date();
-    const borrowings = getBorrowings();
-    const logs = getTimeInLogs();
 
     const borrowed = borrowings.filter(b => getBorrowStatus(b) !== "returned");
     const overdue = borrowings.filter(b => getBorrowStatus(b) === "overdue");

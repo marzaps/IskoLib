@@ -118,29 +118,19 @@
 
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            // Total Users comes from the database. It loads on its own, so the
-            // rest of the dashboard still shows if this request fails.
-            const totalUsers = document.getElementById("totalUsers");
-            totalUsers.textContent = "...";
-
-            getStudents()
-                .then(students => {
-                    totalUsers.textContent = students.length;
-                })
-                .catch(error => {
-                    totalUsers.textContent = "-";
-                    document.getElementById("usersSub").textContent =
-                        "Could not load students";
-                    console.error("Student loading error:", error);
-                });
+        document.addEventListener("DOMContentLoaded", async function () {
 
             try {
-                // Retrieve data from admin-data.js
-                const stats = getDashboardStats();
-                const logs = getTimeInLogs();
-                const borrowings = getBorrowings();
+                // Retrieve data from the database (see admin-data.js)
+                const [students, logs, borrowings] = await Promise.all([
+                    getStudents(),
+                    getTimeInLogs(),
+                    getBorrowings()
+                ]);
+                const stats = getDashboardStats(logs, borrowings);
+
+                document.getElementById("totalUsers").textContent =
+                    students.length;
 
                 // ==========================================
                 // 1. DASHBOARD STATISTICS
@@ -298,6 +288,10 @@
 
             } catch (error) {
                 console.error("Dashboard loading error:", error);
+                document.getElementById("activityList").innerHTML =
+                    "<p>Could not load the dashboard. Please refresh the page.</p>";
+                ["totalUsers", "booksBorrowed", "checkIns", "overdueBooks"]
+                    .forEach(id => document.getElementById(id).textContent = "-");
             }
 
         });

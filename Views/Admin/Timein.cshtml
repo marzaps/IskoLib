@@ -108,7 +108,7 @@
         function getVisibleLogs() {
             const q = searchInput.value.trim().toLowerCase();
 
-            const list = getTimeInLogs().filter(l =>
+            const list = logs.filter(l =>
                 !q ||
                 (l.name || "").toLowerCase().includes(q) ||
                 String(l.libraryId || "").toLowerCase().includes(q)
@@ -123,9 +123,25 @@
             return list;
         }
 
+        let logs = [];   // filled from the database when the page loads
+        let emptyMessage = "Loading...";
+
+        async function load() {
+            try {
+                logs = await getTimeInLogs();
+                emptyMessage = "No time-ins found.";
+                renderCards();
+            } catch (error) {
+                emptyMessage = "Could not load time-ins. Please refresh the page.";
+                console.error(error);
+            }
+            render();
+        }
+
         function render() {
             const list = getVisibleLogs();
             rowsBox.innerHTML = "";
+            emptyRow.textContent = emptyMessage;
             emptyRow.hidden = list.length > 0;
 
             list.forEach(l => {
@@ -146,7 +162,7 @@
         }
 
         function renderCards() {
-            const s = getDashboardStats();
+            const s = getDashboardStats(logs);
             document.getElementById("checkinToday").textContent  = s.timeInsToday;
             document.getElementById("commonPurpose").textContent = s.commonPurpose;
         }
@@ -192,8 +208,10 @@
             render();
         });
 
-        renderCards();
-        render();
+        document.getElementById("checkinToday").textContent  = "-";
+        document.getElementById("commonPurpose").textContent = "-";
+        render();   // shows the loading message
+        load();
     })();
     </script>
 }

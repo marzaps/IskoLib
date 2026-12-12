@@ -103,7 +103,7 @@
             const status = selected("status");
             const sort = selected("sort");
 
-            let list = getBorrowings().filter(b =>
+            let list = borrowings.filter(b =>
                 !q ||
                 (b.name || "").toLowerCase().includes(q) ||
                 String(b.libraryId || "").toLowerCase().includes(q)
@@ -128,9 +128,24 @@
             return cell;
         }
 
+        let borrowings = [];   // filled from the database when the page loads
+        let emptyMessage = "Loading...";
+
+        async function load() {
+            try {
+                borrowings = await getBorrowings();
+                emptyMessage = "No transactions found.";
+            } catch (error) {
+                emptyMessage = "Could not load transactions. Please refresh the page.";
+                console.error(error);
+            }
+            render();
+        }
+
         function render() {
             const list = getVisibleBorrowings();
             rowsBox.innerHTML = "";
+            emptyRow.textContent = emptyMessage;
             emptyRow.hidden = list.length > 0;
 
             list.forEach(b => {
@@ -201,7 +216,8 @@
             render();
         });
 
-        render();
+        render();   // shows the loading message
+        load();
     })();
     </script>
 }
