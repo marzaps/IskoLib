@@ -1,3 +1,9 @@
+@using IskoLib.Models.ViewModels
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile - IskoLib";
+    Layout = null;
+}
 
 @{
     ViewData["Title"] = "My Profile - IskoLib";
@@ -64,19 +70,19 @@
 
             <div class="pr-card">
                 <div class="pr-id">
-                    <div class="pr-avatar" data-field="initials">JD</div>
+                    <div class="pr-avatar" data-field="initials">@Model.Initials</div>
                     <div>
-                        <strong class="pr-name" data-field="fullName">[Full name]</strong>
-                        <span class="pr-idpill">Library ID: <span data-field="libraryId">[LIB-0000-0000]</span></span>
+                        <strong class="pr-name" data-field="fullName">@Model.FullName</strong>
+                        <span class="pr-idpill">Library ID: <span data-field="libraryId">@Model.LibraryId</span></span>
                     </div>
                 </div>
 
                 <div class="pr-fields">
-                    <div class="pr-field"><span>Student Number</span><strong data-field="studentNumber">[Student number]</strong></div>
-                    <div class="pr-field"><span>Year &amp; Section</span><strong data-field="yearSection">[Year &amp; Section]</strong></div>
-                    <div class="pr-field"><span>College</span><strong data-field="college">[College]</strong></div>
-                    <div class="pr-field"><span>Program</span><strong data-field="program">[Program]</strong></div>
-                    <div class="pr-field wide"><span>Email Address</span><strong data-field="email">[Email address]</strong></div>
+                    <div class="pr-field"><span>Student Number</span><strong data-field="studentNumber">@Model.StudentNumber</strong></div>
+                    <div class="pr-field"><span>Year &amp; Section</span><strong data-field="yearSection">@Model.YearLevel</strong></div>
+                    <div class="pr-field"><span>College</span><strong data-field="college">@Model.College</strong></div>
+                    <div class="pr-field"><span>Program</span><strong data-field="program">@Model.Program</strong></div>
+                    <div class="pr-field wide"><span>Email Address</span><strong data-field="email">@Model.Email</strong></div>
                 </div>
             </div>
 
@@ -89,10 +95,24 @@
                 <div class="pr-view" id="view-home" data-tag="Library Visit">
                     <p class="pr-prompt">What would you like to do?</p>
                     <div class="pr-choices">
-                        <button type="button" class="pr-choice" data-go="timein">
-                            <strong>Time In</strong>
-                            <span>Record your visit</span>
-                        </button>
+                        @if (Model.IsTimedIn)
+                        {
+                            <form action="/TimeIn/CheckOut" method="post" style="display: contents;">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="pr-choice">
+                                    <strong>Time Out</strong>
+                                    <span>End your current library visit</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button type="button" class="pr-choice" data-go="timein">
+                                <strong>Time In</strong>
+                                <span>Record your visit</span>
+                            </button>
+                        }
+
                         <button type="button" class="pr-choice" data-go="borrow">
                             <strong>Borrow Books</strong>
                             <span>Browse the library or enter a book</span>
@@ -100,33 +120,38 @@
                     </div>
                 </div>
 
-                <form class="pr-view" id="timeInForm" data-tag="Time In" action="#" method="post" hidden>
+                <form class="pr-view" id="timeInForm" data-tag="Time In" action="/TimeIn/CheckIn" method="post" hidden>
+                    @Html.AntiForgeryToken()
                     <button type="button" class="pr-back" data-go="home">&larr; Back</button>
 
                     <fieldset class="pr-reasons">
                         <legend>Reason for visit</legend>
 
                         <span class="pr-reason">
-                            <input type="radio" name="reason" id="r-study" value="Use of Study Area">
+                            <input type="radio" name="purpose" id="r-study" value="Use of Study Area">
                             <label for="r-study">Use of Study Area</label>
                         </span>
                         <span class="pr-reason">
-                            <input type="radio" name="reason" id="r-clearance" value="Clearance Processing">
+                            <input type="radio" name="purpose" id="r-borrowing" value="Book Borrowing">
+                            <label for="r-borrowing">Book Borrowing</label>
+                        </span>
+                        <span class="pr-reason">
+                            <input type="radio" name="purpose" id="r-clearance" value="Clearance Processing">
                             <label for="r-clearance">Clearance Processing</label>
                         </span>
                         <span class="pr-reason">
-                            <input type="radio" name="reason" id="r-research" value="Research">
+                            <input type="radio" name="purpose" id="r-research" value="Research">
                             <label for="r-research">Research</label>
                         </span>
                         <span class="pr-reason">
-                            <input type="radio" name="reason" id="r-other" value="Other">
+                            <input type="radio" name="purpose" id="r-other" value="Other/s">
                             <label for="r-other">Other/s</label>
                         </span>
                     </fieldset>
 
                     <label class="pr-other" id="otherWrap" hidden>
                         If Other, please specify
-                        <input type="text" name="otherReason" placeholder="Type your reason">
+                        <input type="text" name="otherReason" maxlength="112" placeholder="Type your reason">
                     </label>
 
                     <button type="submit" class="pr-submit" id="timeInProceed" disabled>Proceed</button>
@@ -179,10 +204,22 @@
             <span class="pill">Library Activity Overview</span>
 
             <div class="pr-stats">
-                <div class="pr-stat"><strong data-field="totalVisits">00</strong><span>Total visits</span></div>
-                <div class="pr-stat"><strong data-field="visitsThisMonth">00</strong><span>Visits this month</span></div>
-                <div class="pr-stat"><strong data-field="totalBorrowed">00</strong><span>Total books borrowed</span></div>
-                <div class="pr-stat"><strong data-field="currentlyBorrowed">00</strong><span>Currently borrowed books</span></div>
+                <div class="pr-stat">
+                    <strong data-field="totalVisits">@Model.TotalVisits.ToString("D2")</strong>
+                    <span>Total visits</span>
+                </div>
+                <div class="pr-stat">
+                    <strong data-field="visitsThisMonth">@Model.VisitsThisMonth.ToString("D2")</strong>
+                    <span>Visits this month</span>
+                </div>
+                <div class="pr-stat">
+                    <strong data-field="totalBorrowed">@Model.TotalBorrowed.ToString("D2")</strong>
+                    <span>Total books borrowed</span>
+                </div>
+                <div class="pr-stat">
+                    <strong data-field="currentlyBorrowed">@Model.CurrentlyBorrowed.ToString("D2")</strong>
+                    <span>Currently borrowed books</span>
+                </div>
             </div>
         </section>
 
@@ -191,45 +228,54 @@
             <span class="pill">Borrowed Books</span>
 
             <div class="pr-panel pr-books">
-                <article class="pr-book">
-                    <div class="pr-book-info">
-                        <div class="pr-book-head">
-                            <strong>[Book title]</strong>
-                            <span class="pr-book-isbn">ISBN: [isbn]</span>
-                        </div>
-                        <span>Borrowed: [date] &nbsp;•&nbsp; Due for return: [date]</span>
-                    </div>
-                    <span class="pr-chip pr-chip-overdue">Overdue</span>
-                </article>
+                @if (!Model.Loans.Any())
+                {
+                    <p style="padding: 1rem; opacity: 0.75; margin: 0;">No borrowed books yet.</p>
+                }
+                else
+                {
+                    @foreach (var loan in Model.Loans)
+                    {
+                        var chipClass = loan.Status switch
+                        {
+                            "Overdue" => "pr-chip-overdue",
+                            "Returned" => "pr-chip-returned",
+                            _ => "pr-chip-borrowed"
+                        };
 
-                <article class="pr-book">
-                    <div class="pr-book-info">
-                        <div class="pr-book-head">
-                            <strong>[Book title]</strong>
-                            <span class="pr-book-isbn">ISBN: [isbn]</span>
-                        </div>
-                        <span>Borrowed: [date] &nbsp;•&nbsp; Due for return: [date]</span>
-                    </div>
-                    <span class="pr-chip pr-chip-borrowed">Borrowed</span>
-                </article>
+                        var borrowedPh = ProfileViewModel.ToLocal(loan.BorrowedAt).ToString("MMM dd, yyyy");
+                        var duePh = ProfileViewModel.ToLocal(loan.DueAt).ToString("MMM dd, yyyy");
 
-                <article class="pr-book">
-                    <div class="pr-book-info">
-                        <div class="pr-book-head">
-                            <strong>[Book title]</strong>
-                            <span class="pr-book-isbn">ISBN: [isbn]</span>
-                        </div>
-                        <span>Borrowed: [date] &nbsp;•&nbsp; Returned: [date]</span>
-                    </div>
-                    <span class="pr-chip pr-chip-returned">Returned</span>
-                </article>
+                        <article class="pr-book">
+                            <div class="pr-book-info">
+                                <div class="pr-book-head">
+                                    <strong>@loan.BookTitle</strong>
+                                    @if (!string.IsNullOrWhiteSpace(loan.Isbn))
+                                    {
+                                        <span class="pr-book-isbn">ISBN: @loan.Isbn</span>
+                                    }
+                                </div>
+
+                                @if (loan.ReturnedAt.HasValue)
+                                {
+                                    var returnedPh = ProfileViewModel.ToLocal(loan.ReturnedAt.Value).ToString("MMM dd, yyyy");
+                                    <span>Borrowed: @borrowedPh &nbsp;•&nbsp; Returned: @returnedPh</span>
+                                }
+                                else
+                                {
+                                    <span>Borrowed: @borrowedPh &nbsp;•&nbsp; Due for return: @duePh</span>
+                                }
+                            </div>
+                            <span class="pr-chip @chipClass">@loan.Status</span>
+                        </article>
+                    }
+                }
             </div>
-        </section>
+        </section>  
 
         <!-- LIBRARY VISIT HISTORY -->
         <section class="pr-section pr-block">
             <span class="pill">Library Visit History</span>
-
             <div class="pr-panel">
                 <div class="pr-table-wrap">
                     <table class="pr-table">
@@ -241,15 +287,29 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td>[Date]</td><td>[Time in]</td><td>[Purpose]</td></tr>
-                            <tr><td>[Date]</td><td>[Time in]</td><td>[Purpose]</td></tr>
-                            <tr><td>[Date]</td><td>[Time in]</td><td>[Purpose]</td></tr>
+                            @if (!Model.Visits.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" style="text-align: center; opacity: 0.75;">No library visits recorded yet.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var visit in Model.Visits)
+                                {
+                                    var localIn = ProfileViewModel.ToLocal(visit.TimeIn);
+                                    <tr>
+                                        <td>@localIn.ToString("MMM dd, yyyy")</td>
+                                        <td>@localIn.ToString("h:mm tt")</td>
+                                        <td>@visit.Purpose</td>
+                                    </tr>
+                                }
+                            }
                         </tbody>
                     </table>
                 </div>
             </div>
         </section>
-
     </main>
 
     <!-- FOOTER -->
@@ -529,23 +589,22 @@
         const otherInput = timeInForm.elements.otherReason;
 
         timeInForm.addEventListener('change', () => {
-            const picked = timeInForm.querySelector('input[name="reason"]:checked');
+            const picked = timeInForm.querySelector('input[name="purpose"]:checked');
 
             proceed.disabled = !picked;
             otherWrap.hidden = !(picked && picked.value === 'Other');
             otherInput.required = !otherWrap.hidden;
         });
 
-        timeInForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            // TODO: Connect time-in submission to the backend.
-            timeInForm.reset();
-            proceed.disabled = true;
-            otherWrap.hidden = true;
-
-            finished('Time-in submitted.');
-        });
+        // Show feedback toast from TempData ("Success" / "Error") after redirect
+        @if (TempData["Success"] != null)
+        {
+            <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"])));</text>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"])));</text>
+        }
 
         // ===== MANUAL BOOK ENTRY =====
         const manualForm = document.getElementById('manualForm');
