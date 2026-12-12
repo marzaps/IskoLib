@@ -1,4 +1,3 @@
-
 @{
     ViewData["Title"] = "Log In";
     Layout = null;
@@ -55,13 +54,15 @@
 
         <section class="form-panel">
 
-            <form id="loginForm" novalidate>
+        <form id="loginForm" action="/Account/Login" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="RememberMe" value="false">
 
                 <h2>LOG IN TO YOUR ACCOUNT</h2>
 
                 <div class="input-group">
                     <label for="email">Email Address</label>
-                    <input type="email" id="email"
+                    <input type="email" id="email" name="Email"
                            placeholder="juandelacruz@gmail.com"
                            autocomplete="email" required>
                     <p class="error" id="emailError" role="alert"></p>
@@ -69,7 +70,7 @@
 
                 <div class="input-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password"
+                    <input type="password" id="password" name="Password"
                            placeholder="•••••••••••••"
                            autocomplete="current-password" required>
                     <p class="error" id="passwordError" role="alert"></p>
@@ -125,14 +126,6 @@
 
                 return valid;
             }
-
-            form.addEventListener("submit", function (e) {
-                e.preventDefault();
-
-                if (!validate()) return;
-
-                // Backend login integration will be added separately.
-            });
 
             emailInput.addEventListener("input", function () {
                 emailError.textContent = "";
