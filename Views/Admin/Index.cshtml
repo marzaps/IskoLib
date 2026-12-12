@@ -118,21 +118,23 @@
 
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", async function () {
 
             try {
-                // Retrieve data from admin-data.js
-                const stats = getDashboardStats();
-                const students = getStudents();
-                const logs = getTimeInLogs();
-                const borrowings = getBorrowings();
+                // Retrieve data from the database (see admin-data.js)
+                const [students, logs, borrowings] = await Promise.all([
+                    getStudents(),
+                    getTimeInLogs(),
+                    getBorrowings()
+                ]);
+                const stats = getDashboardStats(logs, borrowings);
+
+                document.getElementById("totalUsers").textContent =
+                    students.length;
 
                 // ==========================================
                 // 1. DASHBOARD STATISTICS
                 // ==========================================
-
-                document.getElementById("totalUsers").textContent =
-                    stats.totalUsers ?? 0;
 
                 document.getElementById("booksBorrowed").textContent =
                     stats.booksBorrowed ?? 0;
@@ -142,16 +144,6 @@
 
                 document.getElementById("overdueBooks").textContent =
                     stats.overdueBooks ?? 0;
-
-                // Count newly registered students this week
-                const weekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
-
-                const newThisWeek = students.filter(student =>
-                    admTime(student.registeredAt) >= weekAgo
-                ).length;
-
-                document.getElementById("usersSub").textContent =
-                    `${newThisWeek} new this week`;
 
                 // ==========================================
                 // 2. WEEKLY TIME-IN ACTIVITY
@@ -223,13 +215,7 @@
                         .map(borrowing => ({
                             text: `${borrowing.name} returned "${borrowing.book}"`,
                             when: admTime(borrowing.returnedDate)
-                        })),
-
-                    // Student registrations
-                    ...students.map(student => ({
-                        text: `${student.name} registered`,
-                        when: admTime(student.registeredAt)
-                    }))
+                        }))
 
                 ].filter(event => event.when > 0);
 
@@ -302,6 +288,10 @@
 
             } catch (error) {
                 console.error("Dashboard loading error:", error);
+                document.getElementById("activityList").innerHTML =
+                    "<p>Could not load the dashboard. Please refresh the page.</p>";
+                ["totalUsers", "booksBorrowed", "checkIns", "overdueBooks"]
+                    .forEach(id => document.getElementById(id).textContent = "-");
             }
 
         });
