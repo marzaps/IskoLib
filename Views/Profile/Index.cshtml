@@ -94,23 +94,10 @@
                 <div class="pr-view" id="view-home" data-tag="Library Visit">
                     <p class="pr-prompt">What would you like to do?</p>
                     <div class="pr-choices">
-                        @if (Model.IsTimedIn)
-                        {
-                            <form action="/TimeIn/CheckOut" method="post" style="display: contents;">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="pr-choice">
-                                    <strong>Time Out</strong>
-                                    <span>End your current library visit</span>
-                                </button>
-                            </form>
-                        }
-                        else
-                        {
-                            <button type="button" class="pr-choice" data-go="timein">
-                                <strong>Time In</strong>
-                                <span>Record your visit</span>
-                            </button>
-                        }
+                        <button type="button" class="pr-choice" data-go="timein">
+                            <strong>Time In</strong>
+                            <span>Record your visit</span>
+                        </button>
 
                         <button type="button" class="pr-choice" data-go="borrow">
                             <strong>Borrow Books</strong>
@@ -339,12 +326,13 @@
         <div class="dlg-body">
             <span class="pill" id="feedbackTitle">Contact &amp; Suggestions</span>
 
-            <form id="feedbackForm" class="dlg-form" action="#" method="post">
+            <form id="feedbackForm" class="dlg-form" action="/Messages/Send" method="post">
+            @Html.AntiForgeryToken()
                 <label>Type
                     <select name="type" required>
                         <option value="Suggestion">Suggestion</option>
                         <option value="Question">Question</option>
-                        <option value="Problem">Report a problem</option>
+                        <option value="Report a problem">Report a problem</option>
                     </select>
                 </label>
 
@@ -510,19 +498,6 @@
 
             document.getElementById('editDialog').close();
             showToast('Account changes saved.');
-        });
-
-        // ===== CONTACT & SUGGESTIONS =====
-        const feedbackForm = document.getElementById('feedbackForm');
-
-        feedbackForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            // TODO: Connect feedback submission to the backend.
-            feedbackForm.reset();
-
-            document.getElementById('feedbackDialog').close();
-            showToast('Thank you! Your message was sent.');
         });
 
         // ===== ACTION CARD: TIME IN / BORROW BOOKS =====

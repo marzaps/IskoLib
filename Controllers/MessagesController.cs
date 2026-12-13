@@ -55,14 +55,14 @@ public class MessagesController : Controller
         if (!Types.Contains(type))
         {
             TempData["Error"] = "Please choose a valid type.";
-            return RedirectToAction("Profile", "Account");
+            return RedirectToAction("Index", "Profile");
         }
 
         message = (message ?? string.Empty).Trim();
         if (message.Length == 0 || message.Length > 1000)
         {
             TempData["Error"] = "Please write a message (up to 1000 characters).";
-            return RedirectToAction("Profile", "Account");
+            return RedirectToAction("Index", "Profile");
         }
 
         _db.ContactMessages.Add(new ContactMessage
@@ -74,7 +74,7 @@ public class MessagesController : Controller
         await _db.SaveChangesAsync();
 
         TempData["Success"] = "Thank you! Your message was sent.";
-        return RedirectToAction("Profile", "Account");
+        return RedirectToAction("Index", "Profile");
     }
 
     // GET: /Messages  (admin page that lists all messages)
@@ -133,28 +133,33 @@ public class MessagesController : Controller
     }
 
     // POST: /Messages/UpdateStatus  (admin changes New / In progress / Resolved)
-    [Authorize(Roles = "Admin")]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateStatus(int id, string status)
+   [Authorize(Roles = "Admin")]
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> UpdateStatus(int id, string status)
+{
+    var validStatuses = new[] { "New", "In progress", "Resolved" };
+
+    if (!validStatuses.Contains(status))
     {
-        if (!Statuses.Contains(status))
-        {
-            TempData["Error"] = "Please choose a valid status.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        var message = await _db.ContactMessages.FindAsync(id);
-        if (message == null)
-        {
-            TempData["Error"] = "Message not found.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        message.Status = status;
-        await _db.SaveChangesAsync();
-
-        TempData["Success"] = "Status updated.";
-        return RedirectToAction(nameof(Index));
+        return BadRequest("Invalid status.");
     }
+
+    var message = await _db.ContactMessages.FindAsync(id);
+
+    if (message == null)
+    {
+        return NotFound("Message not found.");
+    }
+
+    message.Status = status;
+
+    await _db.SaveChangesAsync();
+
+    return Json(new
+    {
+        success = true,
+        status = message.Status
+    });
+}
 }

@@ -4,6 +4,8 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
+@Html.AntiForgeryToken()
+
 <header class="page-head">
     <h1>CONTACT &amp; SUGGESTIONS</h1>
     <p class="subtitle">Suggestions, questions, and problem reports from students.</p>
@@ -206,17 +208,55 @@
             feedback.setAttribute("role", "status");
             actions.appendChild(feedback);
 
-            const saveBtn = el("button", "msg-save", "SAVE");
-            saveBtn.type = "button";
-            saveBtn.addEventListener("click", function () {
-                m.status = statusSelect.value;
-                m.reply = replyBox.value.trim();
-                updateCounts();
-                statusBadge.textContent = m.status;
-                statusBadge.className = "msg-status " + statusClass(m.status);
-                feedback.textContent = "Saved";
-            });
-            actions.appendChild(saveBtn);
+            
+const saveBtn = el("button", "msg-save", "SAVE");
+saveBtn.type = "button";
+
+saveBtn.addEventListener("click", async function () {
+    saveBtn.disabled = true;
+    feedback.textContent = "Saving...";
+
+    try {
+        const token = document.querySelector(
+            'input[name="__RequestVerificationToken"]'
+        )?.value;
+
+        const formData = new FormData();
+        formData.append("id", m.id);
+        formData.append("status", statusSelect.value);
+
+        if (token) {
+            formData.append("__RequestVerificationToken", token);
+        }
+
+        const response = await fetch("/Messages/UpdateStatus", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Save failed:", response.status, errorText);
+    throw new Error(`HTTP ${response.status}: ${errorText}`);
+}
+
+        m.status = statusSelect.value;
+        updateCounts();
+
+        statusBadge.textContent = m.status;
+        statusBadge.className = "msg-status " + statusClass(m.status);
+
+        feedback.textContent = "Status saved!";
+    } catch (error) {
+        console.error(error);
+        feedback.textContent = "Failed to save status.";
+    } finally {
+        saveBtn.disabled = false;
+    }
+});
+
+actions.appendChild(saveBtn);
+
 
             card.appendChild(actions);
             return card;

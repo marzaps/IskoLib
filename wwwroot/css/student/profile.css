@@ -368,6 +368,10 @@
     gap: 18px;
 }
 
+.pr-view[hidden] {
+    display: none !important;
+}
+
 .pr-prompt {
     color: var(--cream);
     font-size: 15px;
