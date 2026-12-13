@@ -144,7 +144,7 @@
             emptyRow.textContent = "Loading students...";
 
             try {
-                students = await fetchStudentsFromApi();
+                students = await getStudents();
                 render();
             } catch (error) {
                 console.error("Error loading students:", error);

@@ -94,23 +94,10 @@
                 <div class="pr-view" id="view-home" data-tag="Library Visit">
                     <p class="pr-prompt">What would you like to do?</p>
                     <div class="pr-choices">
-                        @if (Model.IsTimedIn)
-                        {
-                            <form action="/TimeIn/CheckOut" method="post" style="display: contents;">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="pr-choice">
-                                    <strong>Time Out</strong>
-                                    <span>End your current library visit</span>
-                                </button>
-                            </form>
-                        }
-                        else
-                        {
-                            <button type="button" class="pr-choice" data-go="timein">
-                                <strong>Time In</strong>
-                                <span>Record your visit</span>
-                            </button>
-                        }
+                        <button type="button" class="pr-choice" data-go="timein">
+                            <strong>Time In</strong>
+                            <span>Record your visit</span>
+                        </button>
 
                         <button type="button" class="pr-choice" data-go="borrow">
                             <strong>Borrow Books</strong>
