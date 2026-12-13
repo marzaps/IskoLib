@@ -35,7 +35,7 @@ public static class DbInitializer
                 EmailConfirmed = true
             };
 
-            var result = await userManager.CreateAsync(admin, "Admin123!");
+            var result = await userManager.CreateAsync(admin, "IskoLibAdmin123!");
 
             // 3. Give the account the Admin role
             if (result.Succeeded)
