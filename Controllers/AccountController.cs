@@ -169,47 +169,14 @@ public class AccountController : Controller
         return View(model);
     }
 
-    
     // GET: /Account/Profile
-    [Authorize]
-    [HttpGet]
-    public async Task<IActionResult> Profile()
-    {
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            return RedirectToAction("Login");
-        }
-
-        // No Library ID yet? They still need to finish the Registration form
-        if (string.IsNullOrEmpty(user.StudentNumber))
-        {
-            return RedirectToAction("Register");
-        }
-
-        var model = new ProfileViewModel
-        {
-            FullName = user.FullName,
-            LibraryId = user.LibraryId,
-            StudentNumber = user.StudentNumber,
-            YearLevel = user.YearLevel,
-            College = user.College,
-            Program = user.Program,
-            Email = user.Email ?? string.Empty
-        };
-
-        model.Programs = PupCollegesAndPrograms
-            .SelectMany(kvp => kvp.Value.Select(p => new SelectListItem
-            {
-                Value = p,
-                Text = p,
-                Group = new SelectListGroup { Name = kvp.Key }
-            }))
-            .ToList();
-
-        return View(model);
-    }
-
+[Authorize]
+[HttpGet]
+public IActionResult Profile()
+{
+    return RedirectToAction("Index", "Profile");
+}
+    
     // POST: /Account/EditAccount  (Profile page > Edit Account pop-up)
     [Authorize]
     [HttpPost]

@@ -186,3 +186,37 @@ function getDashboardStats(logs = [], borrowings = []) {
         commonPurpose: top || "-"
     };
 }
+
+/* Admin Settings - Temporary localStorage storage */
+
+const ADMIN_SETTINGS_KEY = "iskolib_admin_settings";
+
+function getSettings() {
+    const defaults = {
+        adminName: "",
+        adminEmail: "",
+        loanDays: 7,
+        borrowLimit: 3,
+        openTime: "08:00",
+        closeTime: "17:00"
+    };
+
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(ADMIN_SETTINGS_KEY) || "{}"
+        );
+
+        return { ...defaults, ...saved };
+    } catch (error) {
+        return defaults;
+    }
+}
+
+function saveSettings(settings) {
+    const current = getSettings();
+
+    localStorage.setItem(
+        ADMIN_SETTINGS_KEY,
+        JSON.stringify({ ...current, ...settings })
+    );
+}

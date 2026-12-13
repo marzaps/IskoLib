@@ -334,12 +334,13 @@
         <div class="dlg-body">
             <span class="pill" id="feedbackTitle">Contact &amp; Suggestions</span>
 
-            <form id="feedbackForm" class="dlg-form" action="#" method="post">
+            <form id="feedbackForm" class="dlg-form" action="/Messages/Send" method="post">
+            @Html.AntiForgeryToken()
                 <label>Type
                     <select name="type" required>
                         <option value="Suggestion">Suggestion</option>
                         <option value="Question">Question</option>
-                        <option value="Problem">Report a problem</option>
+                        <option value="Report a problem">Report a problem</option>
                     </select>
                 </label>
 
@@ -504,19 +505,6 @@
 
             document.getElementById('editDialog').close();
             showToast('Account changes saved.');
-        });
-
-        // ===== CONTACT & SUGGESTIONS =====
-        const feedbackForm = document.getElementById('feedbackForm');
-
-        feedbackForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            // TODO: Connect feedback submission to the backend.
-            feedbackForm.reset();
-
-            document.getElementById('feedbackDialog').close();
-            showToast('Thank you! Your message was sent.');
         });
 
         // ===== ACTION CARD: TIME IN / BORROW BOOKS =====

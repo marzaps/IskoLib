@@ -1,3 +1,4 @@
+
 @{
     ViewData["Title"] = "Borrowing Transactions";
     ViewData["Active"] = "Borrowing";
@@ -10,10 +11,8 @@
 </header>
 
 <div class="table-wrap">
-
     <div class="table-tab">
         <div class="table-top">
-
             <button type="button" class="filter-btn on" id="allBtn">All</button>
 
             <div class="filter-wrap">
@@ -50,13 +49,11 @@
                     <i class="ti ti-x" aria-hidden="true"></i>
                 </button>
             </div>
-
         </div>
     </div>
 
     <div class="table-frame">
         <div class="table-panel">
-
             <div class="t-grid cols-borrow t-head">
                 <span class="pill">Name</span>
                 <span class="pill">Library ID</span>
@@ -68,181 +65,183 @@
             </div>
 
             <div id="borrowRows"></div>
-
-            <p class="empty-row" id="emptyRow" hidden>No transactions found.</p>
-
+            <p class="empty-row" id="emptyRow">Loading...</p>
         </div>
     </div>
-
 </div>
 
 @section Scripts {
-    <script>
-    (function () {
-        const rowsBox     = document.getElementById("borrowRows");
-        const emptyRow    = document.getElementById("emptyRow");
-        const searchInput = document.getElementById("searchInput");
-        const searchClear = document.getElementById("searchClear");
-        const filterBtn   = document.getElementById("filterBtn");
-        const filterMenu  = document.getElementById("filterMenu");
+<script>
+(function () {
+    const rowsBox = document.getElementById("borrowRows");
+    const emptyRow = document.getElementById("emptyRow");
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    const filterBtn = document.getElementById("filterBtn");
+    const filterMenu = document.getElementById("filterMenu");
 
-        function fmtDate(value) {
-            if (!value) return "-";
-            return new Date(value).toLocaleDateString([], {
-                month: "short", day: "numeric", year: "numeric"
-            });
-        }
+    let borrowings = [];
 
-        function selected(name) {
-            const el = document.querySelector('input[name="' + name + '"]:checked');
-            return el ? el.value : "";
-        }
-       
-    async function getVisibleBorrowings() {
+    function fmtDate(value) {
+        if (!value) return "-";
+
+        return new Date(value).toLocaleDateString([], {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        });
+    }
+
+    function selected(name) {
+        const el = document.querySelector(
+            'input[name="' + name + '"]:checked'
+        );
+
+        return el ? el.value : "";
+    }
+
+    function makeCell(value) {
+        const cell = document.createElement("span");
+        cell.className = "t-cell";
+        cell.textContent = value || "-";
+        return cell;
+    }
+
+    function getVisibleBorrowings() {
         const q = searchInput.value.trim().toLowerCase();
         const status = selected("status");
         const sort = selected("sort");
 
-        let list = (await getBorrowings()).filter(b =>
+        let list = borrowings.filter(b =>
             !q ||
             (b.name || "").toLowerCase().includes(q) ||
             String(b.libraryId || "").toLowerCase().includes(q)
         );
 
-            let list = borrowings.filter(b =>
-                !q ||
-                (b.name || "").toLowerCase().includes(q) ||
-                String(b.libraryId || "").toLowerCase().includes(q)
-            );
-
-            if (status) {
-                list = list.filter(b => getBorrowStatus(b) === status);
-            }
-
-            if (sort === "borrowed-desc") {
-                list.sort((a, b) => admTime(b.dateBorrowed) - admTime(a.dateBorrowed));
-            } else if (sort === "due-desc") {
-                list.sort((a, b) => admTime(b.dueDate) - admTime(a.dueDate));
-            }
-            return list;
+        if (status) {
+            list = list.filter(b => getBorrowStatus(b) === status);
         }
 
         if (sort === "borrowed-desc") {
-            list.sort((a, b) => admTime(b.dateBorrowed) - admTime(a.dateBorrowed));
+            list.sort((a, b) =>
+                new Date(b.dateBorrowed) - new Date(a.dateBorrowed)
+            );
         } else if (sort === "due-desc") {
-            list.sort((a, b) => admTime(b.dueDate) - admTime(a.dueDate));
+            list.sort((a, b) =>
+                new Date(b.dueDate) - new Date(a.dueDate)
+            );
         }
 
         return list;
     }
 
+    function render() {
+        const list = getVisibleBorrowings();
 
-        function makeCell(text) {
-            const cell = document.createElement("span");
-            cell.className = "t-cell";
-            cell.textContent = text || "-";
-            return cell;
+        rowsBox.innerHTML = "";
+
+        if (list.length === 0) {
+            emptyRow.textContent = "No transactions found.";
+            emptyRow.hidden = false;
+        } else {
+            emptyRow.hidden = true;
         }
 
-        let borrowings = [];   // filled from the database when the page loads
-        let emptyMessage = "Loading...";
+        list.forEach(b => {
+            const row = document.createElement("div");
+            row.className = "t-grid cols-borrow t-row";
 
-        async function load() {
-            try {
-                borrowings = await getBorrowings();
-                emptyMessage = "No transactions found.";
-            } catch (error) {
-                emptyMessage = "Could not load transactions. Please refresh the page.";
-                console.error(error);
-            }
+            row.appendChild(makeCell(b.name));
+            row.appendChild(makeCell(b.libraryId));
+            row.appendChild(makeCell(b.book));
+            row.appendChild(makeCell(b.isbn));
+            row.appendChild(makeCell(fmtDate(b.dateBorrowed)));
+            row.appendChild(makeCell(fmtDate(b.dueDate)));
+
+            const status = getBorrowStatus(b);
+
+            const statusCell = document.createElement("span");
+            statusCell.className = "t-cell";
+
+            const pill = document.createElement("span");
+            pill.className = "status " + status;
+            pill.textContent =
+                status.charAt(0).toUpperCase() + status.slice(1);
+
+            statusCell.appendChild(pill);
+            row.appendChild(statusCell);
+
+            rowsBox.appendChild(row);
+        });
+
+        searchClear.hidden = searchInput.value === "";
+    }
+
+    async function load() {
+        emptyRow.textContent = "Loading...";
+        emptyRow.hidden = false;
+
+        try {
+            borrowings = await getBorrowings();
             render();
-        }
-
-        function render() {
-            const list = getVisibleBorrowings();
+        } catch (error) {
+            console.error("Error loading borrowing records:", error);
             rowsBox.innerHTML = "";
-            emptyRow.textContent = emptyMessage;
-            emptyRow.hidden = list.length > 0;
-
-                rowsBox.innerHTML = "";
-                emptyRow.hidden = list.length > 0;
-
-                list.forEach(b => {
-                    const row = document.createElement("div");
-                    row.className = "t-grid cols-borrow t-row";
-
-                    row.appendChild(makeCell(b.name));
-                    row.appendChild(makeCell(b.libraryId));
-                    row.appendChild(makeCell(b.book));
-                    row.appendChild(makeCell(b.isbn));
-                    row.appendChild(makeCell(fmtDate(b.dateBorrowed)));
-                    row.appendChild(makeCell(fmtDate(b.dueDate)));
-
-                    const status = getBorrowStatus(b);
-                    const statusCell = document.createElement("span");
-                    statusCell.className = "t-cell";
-
-                    const pill = document.createElement("span");
-                    pill.className = "status " + status;
-                    pill.textContent = status.charAt(0).toUpperCase() + status.slice(1);
-
-                    statusCell.appendChild(pill);
-                    row.appendChild(statusCell);
-
-                    rowsBox.appendChild(row);
-                });
-
-                searchClear.hidden = searchInput.value === "";
-            } catch (error) {
-                console.error("Error loading borrowing records:", error);
-                rowsBox.innerHTML = "";
-                emptyRow.hidden = false;
-                emptyRow.textContent = "Unable to load borrowing records. Please refresh the page.";
-            }
+            emptyRow.textContent =
+                "Unable to load borrowing records. Please refresh the page.";
+            emptyRow.hidden = false;
         }
+    }
 
-        function resetMenu() {
-            filterMenu.querySelectorAll("input").forEach(i => i.checked = false);
-        }
-
-        filterBtn.addEventListener("click", e => {
-            e.stopPropagation();
-            filterMenu.hidden = !filterMenu.hidden;
-            filterBtn.setAttribute("aria-expanded", String(!filterMenu.hidden));
+    function resetMenu() {
+        filterMenu.querySelectorAll("input").forEach(input => {
+            input.checked = false;
         });
+    }
 
-        document.addEventListener("click", e => {
-            if (!filterMenu.contains(e.target) && e.target !== filterBtn) {
-                filterMenu.hidden = true;
-                filterBtn.setAttribute("aria-expanded", "false");
-            }
-        });
+    filterBtn.addEventListener("click", e => {
+        e.stopPropagation();
 
-        document.getElementById("applyBtn").addEventListener("click", () => {
-            render();
+        filterMenu.hidden = !filterMenu.hidden;
+
+        filterBtn.setAttribute(
+            "aria-expanded",
+            String(!filterMenu.hidden)
+        );
+    });
+
+    document.addEventListener("click", e => {
+        if (!filterMenu.contains(e.target) && !filterBtn.contains(e.target)) {
             filterMenu.hidden = true;
-        });
+            filterBtn.setAttribute("aria-expanded", "false");
+        }
+    });
 
-        document.getElementById("clearBtn").addEventListener("click", () => {
-            resetMenu();
-            render();
-        });
+    document.getElementById("applyBtn").addEventListener("click", () => {
+        render();
+        filterMenu.hidden = true;
+        filterBtn.setAttribute("aria-expanded", "false");
+    });
 
-        document.getElementById("allBtn").addEventListener("click", () => {
-            resetMenu();
-            searchInput.value = "";
-            render();
-        });
+    document.getElementById("clearBtn").addEventListener("click", () => {
+        resetMenu();
+        render();
+    });
 
-        searchInput.addEventListener("input", render);
+    document.getElementById("allBtn").addEventListener("click", () => {
+        resetMenu();
+        searchInput.value = "";
+        render();
+    });
 
-        searchClear.addEventListener("click", () => {
-            searchInput.value = "";
-            render();
-        });
+    searchInput.addEventListener("input", render);
 
-        render();   // shows the loading message
-        load();
-    })();
-    </script>
+    searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        render();
+    });
+
+    load();
+})();
+</script>
 }

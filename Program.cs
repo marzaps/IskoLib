@@ -21,13 +21,15 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
 var app = builder.Build();
 
+Console.WriteLine("DATABASE PATH: " + Path.GetFullPath("iskolib.db"));
+
 // Development only: build the database tables, then create the Admin role and account
 if (app.Environment.IsDevelopment())
 {
     using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.MigrateAsync();
+        //await db.Database.MigrateAsync();
 
         await DbInitializer.SeedAdminAsync(scope.ServiceProvider);
     }
