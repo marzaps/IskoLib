@@ -109,8 +109,22 @@
             String(b.libraryId || "").toLowerCase().includes(q)
         );
 
-        if (status) {
-            list = list.filter(b => getBorrowStatus(b) === status);
+            let list = borrowings.filter(b =>
+                !q ||
+                (b.name || "").toLowerCase().includes(q) ||
+                String(b.libraryId || "").toLowerCase().includes(q)
+            );
+
+            if (status) {
+                list = list.filter(b => getBorrowStatus(b) === status);
+            }
+
+            if (sort === "borrowed-desc") {
+                list.sort((a, b) => admTime(b.dateBorrowed) - admTime(a.dateBorrowed));
+            } else if (sort === "due-desc") {
+                list.sort((a, b) => admTime(b.dueDate) - admTime(a.dueDate));
+            }
+            return list;
         }
 
         if (sort === "borrowed-desc") {
@@ -130,9 +144,25 @@
             return cell;
         }
 
-        async function render() {
+        let borrowings = [];   // filled from the database when the page loads
+        let emptyMessage = "Loading...";
+
+        async function load() {
             try {
-                const list = await getVisibleBorrowings();
+                borrowings = await getBorrowings();
+                emptyMessage = "No transactions found.";
+            } catch (error) {
+                emptyMessage = "Could not load transactions. Please refresh the page.";
+                console.error(error);
+            }
+            render();
+        }
+
+        function render() {
+            const list = getVisibleBorrowings();
+            rowsBox.innerHTML = "";
+            emptyRow.textContent = emptyMessage;
+            emptyRow.hidden = list.length > 0;
 
                 rowsBox.innerHTML = "";
                 emptyRow.hidden = list.length > 0;
@@ -211,7 +241,8 @@
             render();
         });
 
-        render();
+        render();   // shows the loading message
+        load();
     })();
     </script>
 }
