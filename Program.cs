@@ -10,7 +10,9 @@ builder.Services.AddControllersWithViews();
 
 // NEW: connect the app to the SQLite database file
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=iskolib.db"));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sql => sql.EnableRetryOnFailure()));
 
 // NEW: turn on Identity (register, login, password hashing)
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
