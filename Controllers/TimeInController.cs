@@ -90,7 +90,7 @@ public class TimeInController : Controller
     public async Task<IActionResult> CheckOut()
     {
         var userId = _userManager.GetUserId(User);
-        var now = DateTime.Now;
+        var now = DateTime.UtcNow;
 
         var updated  = await _context.LibraryVisits
             .Where(v => v.UserId == userId && v.TimeOut == null)
