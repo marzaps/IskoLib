@@ -1,3 +1,4 @@
+
 @{
     ViewData["Title"] = "Students";
     ViewData["Active"] = "Student";
@@ -80,6 +81,8 @@
         const filterBtn   = document.getElementById("filterBtn");
         const filterMenu  = document.getElementById("filterMenu");
 
+        let students = [];
+
         function selectedSort() {
             const el = document.querySelector('input[name="sort"]:checked');
             return el ? el.value : "";
@@ -88,27 +91,34 @@
         function getVisibleStudents() {
             const q = searchInput.value.trim().toLowerCase();
 
-            const list = getStudents().filter(s =>
+            const list = students.filter(s =>
                 !q ||
                 (s.name || "").toLowerCase().includes(q) ||
                 String(s.libraryId || "").toLowerCase().includes(q)
             );
 
             const sort = selectedSort();
+
             if (sort === "name-asc") {
                 list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
             } else if (sort === "name-desc") {
                 list.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
             } else if (sort === "id-desc") {
                 list.sort((a, b) =>
-                    String(b.libraryId).localeCompare(String(a.libraryId), undefined, { numeric: true })
+                    String(b.libraryId).localeCompare(
+                        String(a.libraryId),
+                        undefined,
+                        { numeric: true }
+                    )
                 );
             }
+
             return list;
         }
 
         function render() {
             const list = getVisibleStudents();
+
             rowsBox.innerHTML = "";
             emptyRow.hidden = list.length > 0;
 
@@ -129,6 +139,21 @@
             searchClear.hidden = searchInput.value === "";
         }
 
+        async function loadStudents() {
+            emptyRow.hidden = false;
+            emptyRow.textContent = "Loading students...";
+
+            try {
+                students = await fetchStudentsFromApi();
+                render();
+            } catch (error) {
+                console.error("Error loading students:", error);
+                rowsBox.innerHTML = "";
+                emptyRow.hidden = false;
+                emptyRow.textContent = "Unable to load students. Please refresh the page.";
+            }
+        }
+
         function resetMenu() {
             filterMenu.querySelectorAll("input").forEach(i => i.checked = false);
         }
@@ -140,7 +165,9 @@
         });
 
         document.addEventListener("click", e => {
-            if (!filterMenu.contains(e.target) && e.target !== filterBtn && !filterBtn.contains(e.target)) {
+            if (!filterMenu.contains(e.target) &&
+                e.target !== filterBtn &&
+                !filterBtn.contains(e.target)) {
                 filterMenu.hidden = true;
                 filterBtn.setAttribute("aria-expanded", "false");
             }
@@ -169,7 +196,7 @@
             render();
         });
 
-        render();
+        loadStudents();
     })();
     </script>
 }

@@ -22,6 +22,28 @@ public class MessagesController : Controller
         _userManager = userManager;
     }
 
+    [Authorize(Roles = "Admin")]
+    [HttpGet("/api/messages")]
+    public async Task<IActionResult> GetMessages()
+    {
+        var messages = await _db.ContactMessages
+            .Include(m => m.User)
+            .OrderByDescending(m => m.SentAt)
+            .Select(m => new
+            {
+                id = m.Id,
+                type = m.Type,
+                message = m.Message,
+                studentName = m.User != null ? m.User.FullName : "Unknown student",
+                studentNumber = m.User != null ? m.User.StudentNumber : "",
+                createdAt = m.SentAt,
+                status = m.Status
+            })
+            .ToListAsync();
+
+        return Ok(messages);
+    }
+
     // POST: /Messages/Send  (the Contact & Suggestions pop-up sends its form here)
     [HttpPost]
     [ValidateAntiForgeryToken]

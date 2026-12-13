@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace IskoLib.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261212033354_SyncModelChanges")]
-    partial class SyncModelChanges
+    [Migration("20261212033354_AddBorrowingAuthor")]
+    partial class AddBorrowingAuthor
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
