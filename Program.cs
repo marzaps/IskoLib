@@ -1,3 +1,4 @@
+
 using IskoLib.Data;
 using IskoLib.Models;
 using Microsoft.AspNetCore.Identity;
@@ -8,11 +9,15 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
-// NEW: connect the app to the SQLite database file
+// Connect the app to the Azure SQL Server database.
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=iskolib.db"));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sql => sql.EnableRetryOnFailure()
+    )
+);
 
-// NEW: turn on Identity (register, login, password hashing)
+// Configure ASP.NET Core Identity.
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.User.RequireUniqueEmail = true;
@@ -21,15 +26,14 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 
 var app = builder.Build();
 
-Console.WriteLine("DATABASE PATH: " + Path.GetFullPath("iskolib.db"));
-
-// Development only: build the database tables, then create the Admin role and account
+// Development only: create the Admin role and account.
 if (app.Environment.IsDevelopment())
 {
     using (var scope = app.Services.CreateScope())
     {
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        //await db.Database.MigrateAsync();
+        // Keep migrations disabled until the team coordinates them.
+        // var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        // await db.Database.MigrateAsync();
 
         await DbInitializer.SeedAdminAsync(scope.ServiceProvider);
     }
@@ -39,20 +43,18 @@ if (app.Environment.IsDevelopment())
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
-// NEW: must come before UseAuthorization
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
 
-// Map API controllers such as /api/students and /api/books
+// Map API controllers.
 app.MapControllers();
 
 app.MapControllerRoute(
