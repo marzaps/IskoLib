@@ -52,11 +52,11 @@
                 <a asp-controller="Admin" asp-action="Settings" class="@(active == "Settings" ? "active" : "")">
                     <i class="ti ti-settings" aria-hidden="true"></i><span>Settings</span>
                 </a>
-                <a asp-controller="Account" asp-action="Login">
+                <a href="#" onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
                     <i class="ti ti-logout" aria-hidden="true"></i><span>Log Out</span>
                 </a>
             </nav>
-
+        <form id="logoutForm" asp-controller="Account" asp-action="Logout" method="post" hidden></form>
         </aside>
 
         <button type="button" class="sidebar-toggle" id="sidebarToggle">
