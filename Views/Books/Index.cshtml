@@ -155,6 +155,9 @@
 
 </dialog>
 
+@Html.AntiForgeryToken()
+<script src="@Url.Content("~/student/js/borrow.js")"></script>
+
 <script>
     const API = 'https://openlibrary.org/search.json';
     const FIELDS = 'key,title,author_name,first_publish_year,cover_i,isbn';
@@ -467,38 +470,30 @@
 
     });
 
-    document.getElementById('confirmBorrow').addEventListener('click', () => {
+document.getElementById('confirmBorrow').addEventListener('click', async (e) => {
+    if (!selected) return;
 
-        /*
-            BACKEND TODO:
-
-            Send the selected book information to the server:
-            selected.olKey
-            selected.title
-            selected.author
-            selected.isbn
-
-            Only show the success dialog after the server
-            confirms that the borrow request was saved.
-        */
-
-        if (!selected) {
-            return;
-        }
-
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+        await borrowBook({
+            bookTitle: selected.title.slice(0, 200),
+            bookIsbn: selected.isbn || ''
+        }, document.querySelector('input[name="__RequestVerificationToken"]').value);
+    } catch (error) {
         borrowDialog.close();
+        alert(error.message);
+        return;
+    } finally {
+        button.disabled = false;
+    }
 
-        document.getElementById('doneBook').textContent =
-            `“${selected.title}”`;
-
-        document.getElementById('doneIsbnWrap').hidden =
-            !selected.isbn;
-
-        document.getElementById('doneIsbn').textContent =
-            selected.isbn || '';
-
-        doneDialog.showModal();
-    });
+    borrowDialog.close();
+    document.getElementById('doneBook').textContent = `“${selected.title}”`;
+    document.getElementById('doneIsbnWrap').hidden = !selected.isbn;
+    document.getElementById('doneIsbn').textContent = selected.isbn || '';
+    doneDialog.showModal();
+});
 
 </script>
 

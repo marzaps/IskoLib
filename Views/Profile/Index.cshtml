@@ -87,6 +87,10 @@
         </div>
 
             <!-- ACTION CARD -->
+            <div class="pr-timein">
+                <span class="pr-tag" id="actionTag">Library Visit</span>
+                <p class="pr-now" data-field="now">[Date] · [Live time]</p>
+                <p class="pr-msg" id="actionMsg" hidden></p>
                 <div class="pr-view" id="view-home" data-tag="Library Visit">
                     <p class="pr-prompt">What would you like to do?</p>
                     <div class="pr-choices">
@@ -172,6 +176,7 @@
 
                 <!-- MANUAL BOOK ENTRY -->
                 <form class="pr-view" id="manualForm" data-tag="Enter Book" action="#" method="post" hidden>
+                    @Html.AntiForgeryToken()
                     <button type="button" class="pr-back" data-go="borrow">&larr; Back</button>
 
                     <label class="pr-other">
@@ -375,6 +380,7 @@
 
     <div class="toast" id="toast" role="status" hidden></div>
 
+    <script src="@Url.Content("~/student/js/borrow.js")"></script>
     <script>
         // ===== SETTINGS MENU =====
         const settingsBtn = document.getElementById('settingsBtn');
@@ -571,13 +577,18 @@
         // ===== MANUAL BOOK ENTRY =====
         const manualForm = document.getElementById('manualForm');
 
-        manualForm.addEventListener('submit', (e) => {
+        manualForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-
-            // TODO: Connect book request submission to the backend.
-            manualForm.reset();
-
-            finished('Book request submitted.');
+            const fields = manualForm.elements;
+            try {
+                await borrowBook({
+                    bookTitle: fields.bookTitle.value,
+                    bookIsbn: fields.bookIsbn.value
+                }, fields.__RequestVerificationToken.value);
+                location.reload();
+            } catch (error) {
+                showToast(error.message);
+            }
         });
 
         // ===== LIVE DATE AND TIME =====

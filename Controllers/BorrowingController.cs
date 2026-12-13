@@ -16,7 +16,6 @@ public class BorrowingController : Controller
         _db = db;
     }
 
-
     // GET: /Borrowing
     public async Task<IActionResult> Index(string? search, string? status, string? sort)
     {
