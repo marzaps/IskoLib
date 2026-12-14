@@ -24,7 +24,7 @@ public class AccountController : Controller
 
 
     // Central lookup of PUP Manila Colleges to their respective Programs
-    private static readonly Dictionary<string, List<string>> PupCollegesAndPrograms = new()
+    internal static readonly Dictionary<string, List<string>> PupCollegesAndPrograms = new()
     {
         ["CCIS"] = new() { "BS Computer Science", "BS Information Technology" },
         ["CE"]   = new() { "BS Civil Engineering", "BS Computer Engineering", "BS Electrical Engineering", "BS Electronics Engineering", "BS Industrial Engineering", "BS Mechanical Engineering" },

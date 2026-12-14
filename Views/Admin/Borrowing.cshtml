@@ -5,6 +5,8 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
+@Html.AntiForgeryToken()
+
 <header class="page-head">
     <h1>BORROWING TRANSACTIONS</h1>
     <p class="subtitle">Track borrowed books, due dates and returns.</p>
@@ -169,6 +171,18 @@
                 status.charAt(0).toUpperCase() + status.slice(1);
 
             statusCell.appendChild(pill);
+
+            if (status !== "returned") {
+                const returnBtn = document.createElement("button");
+                returnBtn.type = "button";
+                returnBtn.className = "filter-btn";
+                returnBtn.textContent = "Return";
+                // small button under the status, so it fits in the column
+                returnBtn.style.cssText = "padding:4px 14px;font-size:14px;box-shadow:none";
+                statusCell.style.cssText = "display:flex;flex-direction:column;align-items:flex-start;gap:6px";
+                returnBtn.addEventListener("click", () => markReturned(b, returnBtn));
+                statusCell.appendChild(returnBtn);
+            }
             row.appendChild(statusCell);
 
             rowsBox.appendChild(row);
@@ -190,6 +204,25 @@
             emptyRow.textContent =
                 "Unable to load borrowing records. Please refresh the page.";
             emptyRow.hidden = false;
+        }
+    }
+
+    async function markReturned(record, button) {
+        if (!confirm('Mark "' + record.book + '" as returned by ' + record.name + '?')) return;
+
+        button.disabled = true;
+        try {
+            await admFetch("/api/borrowings/" + record.id + "/return", {
+                method: "POST",
+                headers: {
+                    "RequestVerificationToken":
+                        document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+            await load();
+        } catch (error) {
+            button.disabled = false;
+            alert(error.message);
         }
     }
 

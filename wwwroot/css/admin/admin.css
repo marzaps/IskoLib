@@ -1313,3 +1313,7 @@ a.stat-card {
 .layout.sidebar-collapsed .sidebar-toggle i {
     transform: rotate(180deg);
 }
+
+/* room for the day names under the weekly chart */
+.chart-card .chart { margin-bottom: 26px; }
+.chart-card .chart-base { margin-top: 0; }

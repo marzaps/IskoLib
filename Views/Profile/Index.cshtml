@@ -239,6 +239,37 @@
                 </div>
         </section>
 
+        <!-- MY MESSAGES -->
+        <section class="pr-section pr-block">
+            <span class="pill">My Messages</span>
+            <div class="pr-panel pr-books">
+                @if (!Model.Messages.Any())
+                {
+                    <p style="padding: 1rem; opacity: 0.75;">No messages sent yet.</p>
+                }
+                else
+                {
+                    @foreach (var item in Model.Messages)
+                    {
+                        var statusChip = item.Status == "Resolved" ? "pr-chip-returned"
+                                       : item.Status == "New" ? "pr-chip-borrowed"
+                                       : "pr-chip-overdue";
+                        <article class="pr-book">
+                            <div class="pr-book-info" style="overflow-wrap: anywhere;">
+                                <strong>@item.Type &nbsp;•&nbsp; @ProfileViewModel.ToLocal(item.SentAt).ToString("MMM dd, yyyy")</strong>
+                                <span style="display: block;">@item.Message</span>
+                                @if (!string.IsNullOrWhiteSpace(item.Reply))
+                                {
+                                    <span style="display: block; margin-top: 6px;"><b>Library reply:</b> @item.Reply</span>
+                                }
+                            </div>
+                            <span class="pr-chip @statusChip">@item.Status</span>
+                        </article>
+                    }
+                }
+            </div>
+        </section>
+
         <!-- LIBRARY VISIT HISTORY -->
         <section class="pr-section pr-block">
             <span class="pill">Library Visit History</span>
@@ -288,17 +319,29 @@
         <div class="dlg-body">
             <span class="pill" id="editTitle">Edit Account</span>
 
-            <form id="editForm" class="dlg-form" action="#" method="post">
+            <form id="editForm" class="dlg-form" action="/Profile/UpdateAccount" method="post">
+                @Html.AntiForgeryToken()
                 <label>Email Address
-                    <input type="email" name="email" placeholder="you@email.com" required>
+                    <input type="email" name="email" placeholder="you@email.com" value="@Model.Email" required>
                 </label>
 
                 <label>Program
-                    <input type="text" name="program" placeholder="Your program">
+                    <select name="program">
+                        <option value="">Keep my current program</option>
+                        @foreach (var college in Model.Programs.GroupBy(p => p.Group.Name))
+                        {
+                            <optgroup label="@college.Key">
+                                @foreach (var p in college)
+                                {
+                                    <option value="@p.Value" selected="@(p.Value == Model.Program)">@p.Text</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
                 </label>
 
                 <label>Year &amp; Section
-                    <input type="text" name="yearSection" placeholder="e.g. 2-1">
+                    <input type="text" name="yearSection" placeholder="e.g. 2-1" value="@Model.YearLevel">
                 </label>
 
                 <label>Current Password
@@ -306,7 +349,8 @@
                 </label>
 
                 <label>New Password
-                    <input type="password" name="newPassword" placeholder="Leave blank to keep your current password" autocomplete="new-password">
+                    <input type="password" name="newPassword" placeholder="Leave blank to keep your current password" autocomplete="new-password" minlength="6">
+                    <small>At least 6 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</small>
                 </label>
 
                 <label>Confirm New Password
@@ -489,17 +533,6 @@
 
         pw2.addEventListener('input', checkPasswords);
 
-        editForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            // TODO: Connect account changes to the backend.
-            editForm.reset();
-            checkCurrent();
-
-            document.getElementById('editDialog').close();
-            showToast('Account changes saved.');
-        });
-
         // ===== ACTION CARD: TIME IN / BORROW BOOKS =====
         const views = document.querySelectorAll('.pr-view');
         const tag = document.getElementById('actionTag');
@@ -570,6 +603,7 @@
             try {
                 await borrowBook({
                     bookTitle: fields.bookTitle.value,
+                    bookAuthor: fields.bookAuthor.value,
                     bookIsbn: fields.bookIsbn.value
                 }, fields.__RequestVerificationToken.value);
                 location.reload();

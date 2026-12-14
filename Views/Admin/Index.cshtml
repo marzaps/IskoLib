@@ -12,107 +12,66 @@
 <section class="stats" aria-label="Dashboard statistics">
 
     <a asp-controller="Admin" asp-action="Student" class="stat-card">
-        <div class="stat-info">
-            <p>Total Users</p>
-            <h2 id="totalUsers">0</h2>
-            <span id="usersSub">Registered students</span>
+        <div class="stat-head">
+            <i class="ti ti-users" aria-hidden="true"></i>
+            <h2>Total Users</h2>
         </div>
+        <p class="stat-value" id="totalUsers">0</p>
     </a>
 
     <a asp-controller="Admin" asp-action="Borrowing" class="stat-card">
-        <div class="stat-info">
-            <p>Books Borrowed</p>
-            <h2 id="booksBorrowed">0</h2>
-            <span>Currently borrowed</span>
+        <div class="stat-head">
+            <i class="ti ti-books" aria-hidden="true"></i>
+            <h2>Books Borrowed</h2>
         </div>
+        <p class="stat-value" id="booksBorrowed">0</p>
     </a>
 
     <a asp-controller="Admin" asp-action="Timein" class="stat-card">
-        <div class="stat-info">
-            <p>Time-ins Today</p>
-            <h2 id="checkIns">0</h2>
-            <span>Library visits today</span>
+        <div class="stat-head">
+            <i class="ti ti-square-check" aria-hidden="true"></i>
+            <h2>Time-ins Today</h2>
         </div>
+        <p class="stat-value" id="checkIns">0</p>
     </a>
 
     <a asp-controller="Admin" asp-action="Borrowing" class="stat-card">
-        <div class="stat-info">
-            <p>Overdue Books</p>
-            <h2 id="overdueBooks">0</h2>
-            <span>Books past due date</span>
+        <div class="stat-head">
+            <i class="ti ti-clock-exclamation" aria-hidden="true"></i>
+            <h2>Overdue Books</h2>
         </div>
+        <p class="stat-value" id="overdueBooks">0</p>
     </a>
 
 </section>
 
-<section class="dashboard-content">
+<section class="lower">
 
-    <!-- Weekly Activity -->
-    <div class="dashboard-card">
-        <div class="card-header">
-            <div>
-                <h2>Weekly Activity</h2>
-                <p>Library time-in activity for this week</p>
-            </div>
+    <article class="card chart-card">
+        <h2 class="card-title">Weekly<br>Activity Chart</h2>
+
+        <div class="chart" role="img" aria-label="Bar chart of time-ins from Monday to Sunday">
+            <div class="bar" data-day="0" style="--h: 3%"><span>Mon</span></div>
+            <div class="bar" data-day="1" style="--h: 3%"><span>Tue</span></div>
+            <div class="bar" data-day="2" style="--h: 3%"><span>Wed</span></div>
+            <div class="bar" data-day="3" style="--h: 3%"><span>Thu</span></div>
+            <div class="bar" data-day="4" style="--h: 3%"><span>Fri</span></div>
+            <div class="bar" data-day="5" style="--h: 3%"><span>Sat</span></div>
+            <div class="bar" data-day="6" style="--h: 3%"><span>Sun</span></div>
+        </div>
+        <div class="chart-base"></div>
+    </article>
+
+    <article class="card activity-card">
+        <div class="card-head">
+            <i class="ti ti-history" aria-hidden="true"></i>
+            <h2 class="card-title">Recent Activities</h2>
         </div>
 
-        <div class="chart" role="img"
-             aria-label="Bar chart showing library time-ins from Monday to Sunday">
-
-            <div class="chart-bars">
-
-                <div class="chart-item">
-                    <div class="bar" data-day="0" style="--h: 0%"></div>
-                    <span>Mon</span>
-                </div>
-
-                <div class="chart-item">
-                    <div class="bar" data-day="1" style="--h: 0%"></div>
-                    <span>Tue</span>
-                </div>
-
-                <div class="chart-item">
-                    <div class="bar" data-day="2" style="--h: 0%"></div>
-                    <span>Wed</span>
-                </div>
-
-                <div class="chart-item">
-                    <div class="bar" data-day="3" style="--h: 0%"></div>
-                    <span>Thu</span>
-                </div>
-
-                <div class="chart-item">
-                    <div class="bar" data-day="4" style="--h: 0%"></div>
-                    <span>Fri</span>
-                </div>
-
-                <div class="chart-item">
-                    <div class="bar" data-day="5" style="--h: 0%"></div>
-                    <span>Sat</span>
-                </div>
-
-                <div class="chart-item">
-                    <div class="bar" data-day="6" style="--h: 0%"></div>
-                    <span>Sun</span>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-    <!-- Recent Activities -->
-    <div class="dashboard-card">
-        <div class="card-header">
-            <div>
-                <h2>Recent Activities</h2>
-                <p>Latest activities in the library</p>
-            </div>
-        </div>
-
-        <div id="activityList" class="activity-list">
-            <p>No recent activities yet.</p>
-        </div>
-    </div>
+        <ul class="activity-list" id="activityList">
+            <li><span>No activity yet</span><time></time></li>
+        </ul>
+    </article>
 
 </section>
 
@@ -229,20 +188,19 @@
 
                 if (events.length === 0) {
                     activityList.innerHTML =
-                        "<p>No recent activities yet.</p>";
+                        "<li><span>No activity yet</span><time></time></li>";
                     return;
                 }
 
                 // Display the five most recent activities
                 events.slice(0, 5).forEach(event => {
 
-                    const activityItem = document.createElement("div");
-                    activityItem.className = "activity-item";
+                    const activityItem = document.createElement("li");
 
-                    const activityText = document.createElement("p");
+                    const activityText = document.createElement("span");
                     activityText.textContent = event.text;
 
-                    const activityTime = document.createElement("span");
+                    const activityTime = document.createElement("time");
                     activityTime.textContent = timeAgo(event.when);
 
                     activityItem.appendChild(activityText);
@@ -289,7 +247,7 @@
             } catch (error) {
                 console.error("Dashboard loading error:", error);
                 document.getElementById("activityList").innerHTML =
-                    "<p>Could not load the dashboard. Please refresh the page.</p>";
+                    "<li><span>Could not load the dashboard. Please refresh the page.</span></li>";
                 ["totalUsers", "booksBorrowed", "checkIns", "overdueBooks"]
                     .forEach(id => document.getElementById(id).textContent = "-");
             }

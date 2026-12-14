@@ -37,11 +37,19 @@ public class MessagesController : Controller
                 studentName = m.User != null ? m.User.FullName : "Unknown student",
                 studentNumber = m.User != null ? m.User.StudentNumber : "",
                 createdAt = m.SentAt,
-                status = m.Status
+                status = m.Status,
+                reply = m.Reply
             })
             .ToListAsync();
 
-        return Ok(messages);
+        // Dates are stored in UTC, so mark them as UTC before sending
+        return Ok(messages.Select(m => new
+        {
+            m.id, m.type, m.message, m.studentName, m.studentNumber,
+            createdAt = DateTime.SpecifyKind(m.createdAt, DateTimeKind.Utc),
+            m.status,
+            m.reply
+        }));
     }
 
     // POST: /Messages/Send  (the Contact & Suggestions pop-up sends its form here)
@@ -136,8 +144,14 @@ public class MessagesController : Controller
    [Authorize(Roles = "Admin")]
 [HttpPost]
 [ValidateAntiForgeryToken]
-public async Task<IActionResult> UpdateStatus(int id, string status)
+public async Task<IActionResult> UpdateStatus(int id, string status, string? reply)
 {
+    reply = reply?.Trim();
+    if (reply?.Length > 1000)
+    {
+        return BadRequest("A reply can be up to 1000 characters.");
+    }
+
     var validStatuses = new[] { "New", "In progress", "Resolved" };
 
     if (!validStatuses.Contains(status))
@@ -153,6 +167,7 @@ public async Task<IActionResult> UpdateStatus(int id, string status)
     }
 
     message.Status = status;
+    message.Reply = string.IsNullOrEmpty(reply) ? null : reply;
 
     await _db.SaveChangesAsync();
 
