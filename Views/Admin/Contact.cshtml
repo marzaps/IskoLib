@@ -95,6 +95,7 @@
 
 <section id="messageList" class="msg-list" aria-live="polite"></section>
 <p id="emptyState" class="msg-empty" hidden>No messages match your filters.</p>
+<div id="pagerAnchor"></div>
 
 @section Scripts {
     <script>
@@ -189,6 +190,7 @@
             const replyBox = el("textarea", "msg-reply");
             replyBox.placeholder = "Write a reply...";
             replyBox.value = m.reply || "";
+            replyBox.maxLength = 1000;
             replyBox.setAttribute("aria-label", "Reply to " + m.studentName);
             card.appendChild(replyBox);
 
@@ -224,6 +226,7 @@ saveBtn.addEventListener("click", async function () {
         const formData = new FormData();
         formData.append("id", m.id);
         formData.append("status", statusSelect.value);
+        formData.append("reply", replyBox.value);
 
         if (token) {
             formData.append("__RequestVerificationToken", token);
@@ -241,15 +244,17 @@ saveBtn.addEventListener("click", async function () {
 }
 
         m.status = statusSelect.value;
+        m.reply = replyBox.value.trim();
         updateCounts();
+        if (filters.status) render();   // move it out of the list being filtered
 
         statusBadge.textContent = m.status;
         statusBadge.className = "msg-status " + statusClass(m.status);
 
-        feedback.textContent = "Status saved!";
+        feedback.textContent = "Saved!";
     } catch (error) {
         console.error(error);
-        feedback.textContent = "Failed to save status.";
+        feedback.textContent = "Failed to save.";
     } finally {
         saveBtn.disabled = false;
     }
@@ -262,6 +267,11 @@ actions.appendChild(saveBtn);
             return card;
         }
 
+        const pager = admPager(document.getElementById("pagerAnchor"), 5, function () {
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
         function render() {
             listEl.innerHTML = "";
             const visible = messages.filter(matchesFilters).sort(function (a, b) {
@@ -272,7 +282,8 @@ actions.appendChild(saveBtn);
                 ? "No messages yet."
                 : "No messages match your filters.";
             emptyEl.hidden = visible.length > 0;
-            visible.forEach(function (m) { listEl.appendChild(buildCard(m)); });
+            const pageItems = pager.slice(visible, searchEl.value + "|" + JSON.stringify(filters));
+            pageItems.forEach(function (m) { listEl.appendChild(buildCard(m)); });
         }
 
         const filterWraps = Array.prototype.slice.call(document.querySelectorAll(".filter-wrap"));
@@ -326,6 +337,29 @@ actions.appendChild(saveBtn);
         });
 
         searchEl.addEventListener("input", render);
+
+        // Clicking a summary card shows those messages; clicking it again shows all
+        [[countNew, "New"], [countProg, "In progress"], [countDone, "Resolved"]].forEach(function (pair) {
+            const card = pair[0].closest(".stat-card");
+            const status = pair[1];
+            card.style.cursor = "pointer";
+            card.tabIndex = 0;
+            card.setAttribute("role", "button");
+
+            function show() {
+                const value = filters.status === status ? "" : status;
+                filters.status = value;
+                document.querySelector('input[name="fStatus"][value="' + value + '"]').checked = true;
+                document.querySelector('[data-filter="status"] .filter-label').textContent =
+                    value ? "Status: " + value : "Status";
+                render();
+            }
+
+            card.addEventListener("click", show);
+            card.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); }
+            });
+        });
 
         /* ---------- Start ---------- */
 

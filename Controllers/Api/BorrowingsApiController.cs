@@ -53,4 +53,25 @@ public class BorrowingsApiController : ControllerBase
                 : DateTime.SpecifyKind(b.ReturnedAt.Value, DateTimeKind.Utc)
         }));
     }
+
+    // POST: /api/borrowings/5/return
+    [HttpPost("{id:int}/return")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Return(int id)
+    {
+        var loan = await _db.Borrowings.Include(b => b.Book).FirstOrDefaultAsync(b => b.Id == id);
+        if (loan == null)
+            return NotFound(new { message = "Record not found." });
+        if (loan.ReturnedAt != null)
+            return Conflict(new { message = "This book was already returned." });
+
+        loan.ReturnedAt = DateTime.UtcNow;
+
+        // Put the copy back on the shelf
+        if (loan.Book != null && loan.Book.AvailableCopies < loan.Book.TotalCopies)
+            loan.Book.AvailableCopies++;
+
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
 }

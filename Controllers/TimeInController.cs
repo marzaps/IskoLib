@@ -60,10 +60,16 @@ public class TimeInController : Controller
         var userId = _userManager.GetUserId(User);
         if (userId == null) return Challenge();
 
-        if (await _context.LibraryVisits.AnyAsync(v => v.UserId == userId && v.TimeOut == null))
-        {
-            return ToProfile("Error", "You are already checked in.");
-        }
+        var rules = await _context.LibrarySettings.FirstOrDefaultAsync() ?? new LibrarySettings();
+        if (!rules.IsOpenAt(DateTime.UtcNow))
+            return ToProfile("Error", rules.ClosedMessage());
+
+        // There is no Time Out button, so close any earlier open visit first.
+        // The database allows only one open visit per student.
+        var closedAt = DateTime.UtcNow;
+        await _context.LibraryVisits
+            .Where(v => v.UserId == userId && v.TimeOut == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.TimeOut, closedAt));
 
         _context.LibraryVisits.Add(new LibraryVisit
         {

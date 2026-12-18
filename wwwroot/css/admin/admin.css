@@ -17,6 +17,11 @@
     box-sizing: border-box;
 }
 
+/* Shrinks every admin page to 85% so it fits without zooming the browser out. */
+html {
+    zoom: 0.85;
+}
+
 body {
     background-color: var(--cream);
     color: var(--black);
@@ -39,7 +44,7 @@ ul {
 .layout {
     display: grid;
     grid-template-columns: clamp(250px, 25%, 360px) 1fr;
-    min-height: 100vh;
+    min-height: calc(100vh / 0.85);
 }
 
 .sidebar {
@@ -49,7 +54,7 @@ ul {
     flex-direction: column;
     position: sticky;
     top: 0;
-    height: 100vh;
+    height: calc(100vh / 0.85);
     align-self: start;
     overflow-y: auto;
 }
@@ -1037,13 +1042,30 @@ a.stat-card {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 30px;
+    align-items: stretch;
+}
+
+/* Let the three cards sit directly in the grid: profile and rules side by
+   side with equal height, then the password card across the full width. */
+.settings-col {
+    display: contents;
+}
+
+.settings-col:first-child .settings-card:nth-child(1) { grid-column: 1; grid-row: 1; }
+.settings-col:last-child .settings-card              { grid-column: 2; grid-row: 1; }
+.settings-col:first-child .settings-card:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+
+#passwordForm {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 20px;
     align-items: start;
 }
 
-.settings-col {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
+#passwordForm .save-btn,
+#passwordForm .save-status {
+    grid-column: 1 / -1;
+    justify-self: start;
 }
 
 .settings-card {
@@ -1102,6 +1124,13 @@ a.stat-card {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
+    align-items: end;       /* inputs line up even when a label wraps */
+}
+
+.field-row .field {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
 }
 
 .hint {
@@ -1154,6 +1183,16 @@ a.stat-card {
     .lower,
     .settings-grid {
         grid-template-columns: 1fr;
+    }
+
+    .settings-col:first-child .settings-card,
+    .settings-col:last-child .settings-card {
+        grid-column: auto;
+        grid-row: auto;
+    }
+
+    #passwordForm {
+        display: block;
     }
 }
 
@@ -1313,3 +1352,109 @@ a.stat-card {
 .layout.sidebar-collapsed .sidebar-toggle i {
     transform: rotate(180deg);
 }
+
+/* room for the day names under the weekly chart */
+.chart-card .chart { margin-bottom: 26px; }
+.chart-card .chart-base { margin-top: 0; }
+
+
+/* ---------- Page arrows ---------- */
+.pager {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 0 4px;
+}
+
+.pager[hidden] { display: none; }
+
+.pager-info {
+    font-weight: 600;
+    color: var(--maroon);
+    font-size: 15px;
+}
+
+.pager-btn {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--maroon);
+    color: var(--yellow);
+    font-size: 20px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pager-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* ---------- Show full titles: long text wraps instead of being cut off ---------- */
+.cols-books .t-cell,
+.cols-borrow .t-cell {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Log out confirmation ---------- */
+.logout-dialog {
+    border: none;
+    border-radius: 24px;
+    padding: 30px 34px;
+    background-color: var(--cream);
+    color: var(--black);
+    width: min(420px, 90vw);
+    margin: auto;
+    box-shadow: 8px 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.logout-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+.logout-dialog h3 {
+    color: var(--maroon);
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.logout-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.logout-actions button {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 11px 26px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+}
+
+.logout-cancel { background-color: var(--yellow); color: var(--black); }
+.logout-yes    { background-color: var(--maroon); color: var(--cream); }
+
+/* ---------- Settings page footer ---------- */
+.settings-footer {
+    margin-top: 40px;
+    text-align: center;
+    color: var(--maroon);
+}
+
+.settings-footer img {
+    width: 90px;
+    height: auto;
+    opacity: 0.9;
+}
+
+.settings-footer strong { display: block; margin-top: 8px; font-size: 18px; letter-spacing: 1px; }
+.settings-footer p { font-size: 14px; opacity: 0.8; margin-top: 4px; }

@@ -240,6 +240,10 @@ namespace IskoLib.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("Reply")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<DateTime>("SentAt")
                         .HasColumnType("datetime2");
 

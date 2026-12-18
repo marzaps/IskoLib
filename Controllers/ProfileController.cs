@@ -4,6 +4,7 @@ using IskoLib.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace IskoLib.Controllers
@@ -41,6 +42,20 @@ namespace IskoLib.Controllers
                 .OrderByDescending(b => b.BorrowedAt)
                 .ToListAsync();
 
+            var messages = await _context.ContactMessages.AsNoTracking()
+                .Where(m => m.UserId == user.Id)
+                .OrderByDescending(m => m.SentAt)
+                .ToListAsync();
+
+            // Program choices, grouped by college
+            var programs = AccountController.PupCollegesAndPrograms
+                .SelectMany(c =>
+                {
+                    var group = new SelectListGroup { Name = c.Key };
+                    return c.Value.Select(p => new SelectListItem { Value = p, Text = p, Group = group });
+                })
+                .ToList();
+
             var phNow = DateTime.UtcNow.AddHours(8); // Philippine Time
             var monthStartUtc = new DateTime(phNow.Year, phNow.Month, 1).AddHours(-8); // Convert to UTC
 
@@ -60,8 +75,11 @@ namespace IskoLib.Controllers
                 CurrentlyBorrowed = loans.Count(b => b.ReturnedAt == null),
                 IsTimedIn = visits.Any(v => v.TimeOut == null),
 
-                Loans = loans,
-                Visits = visits
+                Loans = loans.Take(5).ToList(),
+                Visits = visits.Take(10).ToList(),
+
+                Messages = messages.Take(5).ToList(),
+                Programs = programs
             });
         }
 
@@ -78,7 +96,22 @@ namespace IskoLib.Controllers
 
             var email = model.Email.Trim();
 
-            // Password first, so nothing else is saved if it fails
+            var other = await _userManager.FindByEmailAsync(email);
+            if (other != null && other.Id != user.Id)
+                return Fail("An account with that email already exists.");
+
+            // The college follows from the program. Blank keeps the current one.
+            var program = model.Program?.Trim();
+            string? college = null;
+            if (!string.IsNullOrEmpty(program))
+            {
+                college = AccountController.PupCollegesAndPrograms
+                    .FirstOrDefault(c => c.Value.Contains(program)).Key;
+                if (college == null)
+                    return Fail("Please choose a program from the list.");
+            }
+
+            // Password next, so nothing else is saved if it fails
             if (!string.IsNullOrEmpty(model.NewPassword))
             {
                 if (string.IsNullOrEmpty(model.CurrentPassword))
@@ -89,16 +122,16 @@ namespace IskoLib.Controllers
                     return Fail(pw.Errors.First().Description);
             }
 
-            var other = await _userManager.FindByEmailAsync(email);
-            if (other != null && other.Id != user.Id)
-                return Fail("An account with that email already exists.");
-                
             // The username is the email address at registration, so keep the two in sync
             if (string.Equals(user.UserName, user.Email, StringComparison.OrdinalIgnoreCase))
                 user.UserName = email;
-            user.Email = email;
+                user.Email = email;
 
-            if (!string.IsNullOrWhiteSpace(model.Program)) user.Program = model.Program.Trim();
+            if (college != null)
+            {
+                user.Program = program!;
+                user.College = college;
+            }
             if (!string.IsNullOrWhiteSpace(model.YearSection)) user.YearLevel = model.YearSection.Trim();
 
             var result = await _userManager.UpdateAsync(user);

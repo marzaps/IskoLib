@@ -43,6 +43,9 @@ public class ProfileViewModel
     public List<Borrowing> Loans { get; set; } = new();
     public List<LibraryVisit> Visits { get; set; } = new();
 
+    // The student's own Contact & Suggestions messages (newest first)
+    public List<ContactMessage> Messages { get; set; } = new();
+
     // Displaying time (Philippine time, UTC+8)
     public static DateTime ToLocal(DateTime utc) => utc.AddHours(8);
 }

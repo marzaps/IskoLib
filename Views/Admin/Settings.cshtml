@@ -4,6 +4,8 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
+@Html.AntiForgeryToken()
+
 <header class="page-head">
     <h1>SETTINGS</h1>
     <p class="subtitle">Manage your admin account and library rules.</p>
@@ -138,15 +140,25 @@
             }
         }
 
-        const saved = getSettings();
-        $("adminName").value   = saved.adminName;
-        $("adminEmail").value  = saved.adminEmail;
-        $("loanDays").value    = saved.loanDays;
-        $("borrowLimit").value = saved.borrowLimit;
-        $("openTime").value    = saved.openTime;
-        $("closeTime").value   = saved.closeTime;
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
 
-        $("profileForm").addEventListener("submit", function (e) {
+        function post(url, data) {
+            return admFetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
+                body: JSON.stringify(data)
+            });
+        }
+
+        // Fill the forms from the database
+        admFetch("/api/admin/settings")
+            .then(saved => {
+                ["adminName", "adminEmail", "loanDays", "borrowLimit", "openTime", "closeTime"]
+                    .forEach(id => $(id).value = saved[id]);
+            })
+            .catch(error => showStatus("profileStatus", error.message, false));
+
+        $("profileForm").addEventListener("submit", async function (e) {
             e.preventDefault();
             clearErrors(["adminName", "adminEmail"]);
             $("profileStatus").textContent = "";
@@ -170,8 +182,12 @@
 
             if (!ok) return;
 
-            saveSettings({ adminName: name, adminEmail: email.toLowerCase() });
-            showStatus("profileStatus", "Saved!", true);
+            try {
+                await post("/api/admin/account", { adminName: name, adminEmail: email });
+                showStatus("profileStatus", "Saved!", true);
+            } catch (error) {
+                showStatus("profileStatus", error.message, false);
+            }
         });
 
         $("passwordForm").addEventListener("submit", async function (e) {
@@ -233,7 +249,7 @@
             }
         });
 
-        $("rulesForm").addEventListener("submit", function (e) {
+        $("rulesForm").addEventListener("submit", async function (e) {
             e.preventDefault();
             clearErrors(["loanDays", "borrowLimit"]);
             $("hoursError").textContent = "";
@@ -268,8 +284,12 @@
 
             if (!ok) return;
 
-            saveSettings({ loanDays, borrowLimit, openTime, closeTime });
-            showStatus("rulesStatus", "Saved!", true);
+            try {
+                await post("/api/admin/rules", { loanDays, borrowLimit, openTime, closeTime });
+                showStatus("rulesStatus", "Saved!", true);
+            } catch (error) {
+                showStatus("rulesStatus", error.message, false);
+            }
         });
 
         ["adminName", "adminEmail", "currentPassword", "newPassword",

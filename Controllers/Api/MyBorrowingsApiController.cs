@@ -32,12 +32,33 @@ public class MyBorrowingsApiController : ControllerBase
         if (string.IsNullOrEmpty(user.StudentNumber))
             return BadRequest(new { message = "Please complete the Registration form first." });
 
+        var settings = await _db.LibrarySettings.FirstOrDefaultAsync() ?? new LibrarySettings();
+        if (!settings.IsOpenAt(DateTime.UtcNow))
+            return Conflict(new { message = settings.ClosedMessage() });
+
         var title = input.BookTitle.Trim();
         var isbn = (input.BookIsbn ?? "").Replace("-", "").Replace(" ", "").ToUpperInvariant();
 
         var book = isbn == ""
             ? null
             : await _db.Books.FirstOrDefaultAsync(b => b.Isbn.Replace("-", "").Replace(" ", "") == isbn);
+
+        // Not in the catalog yet: add it, so it shows on the admin Books page.
+        // Books typed without an ISBN are skipped because the catalog needs one.
+        if (book == null && isbn != "")
+        {
+            var author = (input.BookAuthor ?? "").Trim();
+            book = new Book
+            {
+                Title = title,
+                Author = author == "" ? "Unknown" : author,
+                Isbn = isbn,
+                Category = "Others",
+                TotalCopies = 1,
+                AvailableCopies = 1
+            };
+            _db.Books.Add(book);   // saved together with the borrowing below
+        }
 
         if (book != null)
         {
@@ -53,7 +74,6 @@ public class MyBorrowingsApiController : ControllerBase
                 ? "You already have a book without an ISBN. Please enter this book's ISBN."
                 : "You already borrowed this book and have not returned it." });
 
-        var settings = await _db.LibrarySettings.FirstOrDefaultAsync() ?? new LibrarySettings();
         var current = await _db.Borrowings.CountAsync(b => b.UserId == user.Id && b.ReturnedAt == null);
         if (current >= settings.BorrowLimit)
             return Conflict(new { message = $"You reached the borrow limit ({settings.BorrowLimit} books)." });
@@ -61,7 +81,7 @@ public class MyBorrowingsApiController : ControllerBase
         _db.Borrowings.Add(new Borrowing
         {
             UserId = user.Id,
-            BookId = book?.Id,
+            Book = book,
             BookTitle = title,
             Isbn = isbn,
             BorrowedAt = DateTime.UtcNow,

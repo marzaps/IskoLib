@@ -17,6 +17,10 @@ public class ContactMessage
     [Required, MaxLength(1000)]
     public string Message { get; set; } = string.Empty;
 
+    // The library's answer, shown to the student
+    [MaxLength(1000)]
+    public string? Reply { get; set; }
+
     public DateTime SentAt { get; set; } = DateTime.UtcNow;
 
     // New, In progress or Resolved

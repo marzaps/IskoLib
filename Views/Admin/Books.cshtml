@@ -76,6 +76,7 @@
             <div id="bookRows"></div>
 
             <p class="empty-row" id="emptyRow" hidden>No books found.</p>
+            <div id="pagerAnchor"></div>
 
         </div>
     </div>
@@ -236,11 +237,18 @@
             render();
         }
 
+        function checkedKey(box) {
+            return Array.prototype.map.call(box.querySelectorAll("input:checked"), function (i) { return i.name + "=" + i.value; }).join(",");
+        }
+
+        const pager = admPager(document.getElementById("pagerAnchor"), 10, function () { render(); });
+
         function render() {
-            const list = getVisibleBooks();
+            const all = getVisibleBooks();
+            const list = pager.slice(all, searchInput.value + "|" + checkedKey(filterMenu));
             rowsBox.innerHTML = "";
             emptyRow.textContent = emptyMessage;
-            emptyRow.hidden = list.length > 0;
+            emptyRow.hidden = all.length > 0;
 
             list.forEach(function (b) {
                 const row = document.createElement("div");
