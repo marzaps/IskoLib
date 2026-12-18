@@ -72,6 +72,7 @@
             <div id="studentRows"></div>
 
             <p class="empty-row" id="emptyRow" hidden>No students found.</p>
+            <div id="pagerAnchor"></div>
 
         </div>
     </div>
@@ -135,11 +136,14 @@
             return list;
         }
 
+        const pager = admPager(document.getElementById("pagerAnchor"), 10, () => render());
+
         function render() {
-            const list = getVisibleStudents();
+            const all = getVisibleStudents();
+            const list = pager.slice(all, searchInput.value + "|" + filterMenu.querySelectorAll("input:checked").length);
 
             rowsBox.innerHTML = "";
-            emptyRow.hidden = list.length > 0;
+            emptyRow.hidden = all.length > 0;
 
             list.forEach(s => {
                 const row = document.createElement("div");
@@ -245,7 +249,7 @@
             resetMenu();
             searchInput.value = "";
             render();
-        });
+        })
 
         searchInput.addEventListener("input", render);
 

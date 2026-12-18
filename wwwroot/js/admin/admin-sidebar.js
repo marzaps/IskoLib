@@ -41,7 +41,7 @@ function admPager(afterEl, pageSize, onChange) {
             if (page > pages - 1) page = pages - 1;
             if (page < 0) page = 0;
 
-            bar.hidden = list.length <= pageSize;
+            bar.hidden = false;
             info.textContent = "Page " + (page + 1) + " of " + pages + " (" + list.length + " total)";
             prev.disabled = page === 0;
             next.disabled = page >= pages - 1;
