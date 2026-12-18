@@ -17,18 +17,20 @@ public static class DbInitializer
             await roleManager.CreateAsync(new IdentityRole("Admin"));
         }
 
-        // 2. Create the admin account if it doesn't exist yet
-        var adminEmail = "admin@iskolib.test";
-        var admin = await userManager.FindByEmailAsync(adminEmail);
+        // 2. Create the admin account only if no admin exists yet
+        var existingAdmins = await userManager.GetUsersInRoleAsync("Admin");
 
-        if (admin == null)
+        if (existingAdmins.Count == 0)
         {
-            admin = new ApplicationUser
+            var adminEmail = "admin@iskolib.test";
+
+            var admin = new ApplicationUser
             {
                 UserName = adminEmail,
                 Email = adminEmail,
                 FullName = "Library Admin",
                 StudentNumber = "ADMIN",
+                LibraryId = "ADMIN",
                 YearLevel = "N/A",
                 College = "N/A",
                 Program = "N/A",
