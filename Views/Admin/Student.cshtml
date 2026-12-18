@@ -1,9 +1,15 @@
-
 @{
     ViewData["Title"] = "Students";
     ViewData["Active"] = "Student";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
+
+<style>
+    /* a fourth column for the Reset button */
+    .cols-students-id { grid-template-columns: 1.2fr 1.5fr 0.8fr 1fr; min-width: 720px; }
+</style>
+
+@Html.AntiForgeryToken()
 
 <header class="page-head">
     <h1>STUDENTS</h1>
@@ -60,6 +66,7 @@
                 <span class="pill">Name</span>
                 <span class="pill">Email</span>
                 <span class="pill">Library ID</span>
+                <span class="pill">Password</span>
             </div>
 
             <div id="studentRows"></div>
@@ -69,6 +76,18 @@
         </div>
     </div>
 
+</div>
+
+<div class="modal" id="resetModal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+        <h2 id="resetTitle">Temporary password</h2>
+        <p>Give this to <strong id="resetName"></strong>. It is shown only once.</p>
+        <p style="font: 700 24px monospace; text-align: center; user-select: all;" id="resetPassword"></p>
+        <p>Ask them to log in and change it under Edit Account.</p>
+        <div class="modal-actions">
+            <button type="button" id="resetDone">Done</button>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
@@ -133,6 +152,18 @@
                     row.appendChild(cell);
                 });
 
+                const actionCell = document.createElement("span");
+                actionCell.className = "t-cell";
+                const resetBtn = document.createElement("button");
+                resetBtn.type = "button";
+                resetBtn.className = "filter-btn";
+                resetBtn.textContent = "Reset";
+                resetBtn.style.cssText = "padding:4px 14px;font-size:14px;box-shadow:none";
+                resetBtn.setAttribute("aria-label", "Reset password of " + (s.name || "student"));
+                resetBtn.addEventListener("click", () => resetPassword(s, resetBtn));
+                actionCell.appendChild(resetBtn);
+                row.appendChild(actionCell);
+
                 rowsBox.appendChild(row);
             });
 
@@ -153,6 +184,33 @@
                 emptyRow.textContent = "Unable to load students. Please refresh the page.";
             }
         }
+
+        async function resetPassword(student, button) {
+            if (!confirm("Check the student's school ID first.\n\nReset the password of " + student.name + "?")) return;
+
+            button.disabled = true;
+            try {
+                const data = await admFetch("/api/students/" + encodeURIComponent(student.id) + "/reset-password", {
+                    method: "POST",
+                    headers: {
+                        "RequestVerificationToken":
+                            document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                });
+                document.getElementById("resetName").textContent = student.name;
+                document.getElementById("resetPassword").textContent = data.password;
+                document.getElementById("resetModal").hidden = false;
+            } catch (error) {
+                alert(error.message);
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        document.getElementById("resetDone").addEventListener("click", () => {
+            document.getElementById("resetPassword").textContent = "";
+            document.getElementById("resetModal").hidden = true;
+        });
 
         function resetMenu() {
             filterMenu.querySelectorAll("input").forEach(i => i.checked = false);

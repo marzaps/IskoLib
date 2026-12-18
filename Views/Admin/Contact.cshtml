@@ -95,6 +95,7 @@
 
 <section id="messageList" class="msg-list" aria-live="polite"></section>
 <p id="emptyState" class="msg-empty" hidden>No messages match your filters.</p>
+<div id="pagerAnchor"></div>
 
 @section Scripts {
     <script>
@@ -266,6 +267,11 @@ actions.appendChild(saveBtn);
             return card;
         }
 
+        const pager = admPager(document.getElementById("pagerAnchor"), 5, function () {
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
         function render() {
             listEl.innerHTML = "";
             const visible = messages.filter(matchesFilters).sort(function (a, b) {
@@ -276,7 +282,8 @@ actions.appendChild(saveBtn);
                 ? "No messages yet."
                 : "No messages match your filters.";
             emptyEl.hidden = visible.length > 0;
-            visible.forEach(function (m) { listEl.appendChild(buildCard(m)); });
+            const pageItems = pager.slice(visible, searchEl.value + "|" + JSON.stringify(filters));
+            pageItems.forEach(function (m) { listEl.appendChild(buildCard(m)); });
         }
 
         const filterWraps = Array.prototype.slice.call(document.querySelectorAll(".filter-wrap"));

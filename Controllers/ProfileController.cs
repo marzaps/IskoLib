@@ -75,10 +75,10 @@ namespace IskoLib.Controllers
                 CurrentlyBorrowed = loans.Count(b => b.ReturnedAt == null),
                 IsTimedIn = visits.Any(v => v.TimeOut == null),
 
-                Loans = loans,
-                Visits = visits,
+                Loans = loans.Take(5).ToList(),
+                Visits = visits.Take(10).ToList(),
 
-                Messages = messages,
+                Messages = messages.Take(5).ToList(),
                 Programs = programs
             });
         }
@@ -125,7 +125,7 @@ namespace IskoLib.Controllers
             // The username is the email address at registration, so keep the two in sync
             if (string.Equals(user.UserName, user.Email, StringComparison.OrdinalIgnoreCase))
                 user.UserName = email;
-            user.Email = email;
+                user.Email = email;
 
             if (college != null)
             {

@@ -78,6 +78,8 @@
 
             <p class="empty-row" id="emptyRow" hidden>No time-ins found.</p>
 
+            <div id="pagerAnchor"></div>
+
         </div>
     </div>
 
@@ -124,6 +126,7 @@
         }
 
         let logs = [];   // filled from the database when the page loads
+        const pager = admPager(document.getElementById("pagerAnchor"), 10, () => render());
         let emptyMessage = "Loading...";
 
         async function load() {
@@ -139,10 +142,12 @@
         }
 
         function render() {
-            const list = getVisibleLogs();
+            const all = getVisibleLogs();
+            const list = pager.slice(all, searchInput.value + "|" + selectedSort() + "|" + filterMenu.querySelectorAll("input:checked").length);
             rowsBox.innerHTML = "";
             emptyRow.textContent = emptyMessage;
             emptyRow.hidden = list.length > 0;
+
 
             list.forEach(l => {
                 const row = document.createElement("div");
@@ -207,6 +212,8 @@
             searchInput.value = "";
             render();
         });
+
+
 
         document.getElementById("checkinToday").textContent  = "-";
         document.getElementById("commonPurpose").textContent = "-";

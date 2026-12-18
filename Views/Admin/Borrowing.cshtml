@@ -1,4 +1,3 @@
-
 @{
     ViewData["Title"] = "Borrowing Transactions";
     ViewData["Active"] = "Borrowing";
@@ -68,6 +67,7 @@
 
             <div id="borrowRows"></div>
             <p class="empty-row" id="emptyRow">Loading...</p>
+    <div id="pagerAnchor"></div>
         </div>
     </div>
 </div>
@@ -137,12 +137,15 @@
         return list;
     }
 
+    const pager = admPager(document.getElementById("pagerAnchor"), 10, () => render());
+
     function render() {
-        const list = getVisibleBorrowings();
+        const all = getVisibleBorrowings();
+        const list = pager.slice(all, searchInput.value + "|" + selected("status") + "|" + selected("sort"));
 
         rowsBox.innerHTML = "";
 
-        if (list.length === 0) {
+        if (all.length === 0) {
             emptyRow.textContent = "No transactions found.";
             emptyRow.hidden = false;
         } else {
