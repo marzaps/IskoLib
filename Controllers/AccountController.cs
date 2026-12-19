@@ -321,7 +321,7 @@ public IActionResult Profile()
             return RedirectToAction("Register");
         }
 
-        // 4. If wrong, show one general error (don't say which part was wrong)
+        // 4. If wrong, show one general error
         ModelState.AddModelError(string.Empty, "Invalid email or password.");
         return View(model);
     }
